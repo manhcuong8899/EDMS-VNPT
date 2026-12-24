@@ -42,6 +42,32 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 > `src/modules/phanquyen/internal/application/pdp_datascope_test.go`,
 > `src/tests/integration/hoso_it_test.go` (`TestHoSoLuongChinhVaDataScope`).
 
+> **Slice nghiệp vụ đợt 1 — Quy trình động + Phát hành + Bình luận + Thông báo (UC-II/III, UC-ORG-01,
+> ADR-014/ADR-005):** máy quy trình tự xây có phiên bản + ghim phiên bản lúc trình + phân giải người
+> thực hiện động (ROLE/USER/ORG_POSITION/REL_TO_SUBMITTER/PROJECT_ORG) + tách bạch người thực hiện/phê
+> duyệt; phát hành khoá sửa + số phiếu + Revision; bình luận trực tiếp gắn phiên bản + SSE một chiều đã
+> lọc phạm vi nhìn thấy ở máy chủ; hộp thông báo + SSE per-user. **Mã nguồn chính:**
+> `src/modules/quytrinh/` (`internal/domain/types.go` máy trạng thái thuần; `internal/application/`
+> `service.go`+`ports.go` phân giải động/ghim phiên bản; `internal/infrastructure/repo.go` giao dịch máy
+> trạng thái; `internal/presentation/` `handler.go`,`grids.go`,`helper.go`; `quytrinh/module.go` nhóm
+> II.1/II.2/II.3/II.5 + IV.1/IV.2/IV.3),
+> `src/modules/phathanh/` (`internal/domain/types.go`, `internal/application/service.go`,
+> `internal/infrastructure/repo.go` khoá sửa + SUPERSEDED, `internal/presentation/`
+> `handler.go`,`grids.go`, `phathanh/module.go` nhóm III.*),
+> `src/modules/binhluan/` (`internal/domain/types.go` quy tắc `NhinThayDuoc` lọc phạm vi,
+> `internal/application/` `service.go`+`ports.go` fan-out SSE theo kênh ALL/INTERNAL/per-user,
+> `internal/infrastructure/repo.go` lọc phạm vi tại máy chủ, `internal/presentation/handler.go`,
+> `binhluan/module.go` nhóm II.4 + II.6),
+> `src/modules/thongbao/` (`internal/application/service.go`, `internal/infrastructure/repo.go`,
+> `internal/presentation/handler.go`, `thongbao/module.go`), khung SSE `src/platform/sse/`
+> (`sse.go` hub + `DangKyNhieu`, `serve.go` `PhucVu`+`KiemOrigin`). Lắp tại `src/bootstrap/app.go`.
+> Kiểm thử: `src/modules/quytrinh/internal/{domain,application}/*_test.go` (5 kiểu phân giải, ghim phiên
+> bản, tách bạch, chuyển bước hợp lệ/không hợp lệ), `src/modules/binhluan/internal/{domain,application}/*_test.go`
+> (lọc phạm vi + fan-out SSE), `src/platform/sse/sse_test.go`,
+> `src/tests/integration/nghiepvu_it_test.go` (`TestLuongNghiepVuDayDu`: cấu hình quy trình → trình →
+> đúng người/sai người 403 → phát hành khoá sửa → bình luận phát SSE nhận được → thiếu quyền xem chặn
+> bình luận/SSE).
+
 | Mã HS-02 | Nhóm | Chức năng | Mã quyền (BA-04) | Use Case (BA-02) | SRS/REQ | Thiết kế (SD-04/API · bảng) |
 |---|---|---|---|---|---|---|
 | I.1.01 | I.1 | Tra cứu danh sách dự án | `PERM.I.1.VIEW` | UC-I-01; UC-GRID-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `du_an` |

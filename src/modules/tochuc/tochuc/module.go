@@ -39,6 +39,21 @@ func (m *Module) DuongDanCacNut(ctx context.Context, ids []int64) (map[int64]str
 	return out, nil
 }
 
+// NguoiTheoViTri phân giải danh sách người thực hiện theo tổ chức (UC-ORG-01) cho máy quy
+// trình. Chữ ký dùng kiểu cơ bản (string/*int64) để module quy trình thoả cấu trúc interface
+// mà KHÔNG phụ thuộc kiểu nội bộ của tổ chức (mirror DuongDanCacNut). Chỉ 3 kiểu tổ chức;
+// ROLE/USER do máy quy trình tự phân giải (buoc_quy_trinh gắn vai_tro_du_an/nguoi_dung).
+func (m *Module) NguoiTheoViTri(ctx context.Context, kieu string, chucDanhID, donViID, nguoiTrinhID, duAnDonViID *int64, loaiViTri string) ([]int64, error) {
+	return m.svc.NguoiTheoViTri(ctx, application.PhanGiaiYC{
+		Kieu:         application.KieuPhanGiai(kieu),
+		ChucDanhID:   chucDanhID,
+		DonViID:      donViID,
+		NguoiTrinhID: nguoiTrinhID,
+		LoaiViTri:    loaiViTri,
+		DuAnDonViID:  duAnDonViID,
+	})
+}
+
 // QuyenCuaModule khai báo quyền của module (REQ-09) — thoả phanquyen.KhaiBaoQuyen.
 func (m *Module) QuyenCuaModule() []phanquyen.MoTaQuyen {
 	q := func(tt, mo, loai string) phanquyen.MoTaQuyen {

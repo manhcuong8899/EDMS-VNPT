@@ -10,16 +10,21 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"edms/src/modules/binhluan/binhluan"
 	"edms/src/modules/hethong/hethong"
 	"edms/src/modules/hoso/hoso"
 	"edms/src/modules/phanquyen/phanquyen"
+	"edms/src/modules/phathanh/phathanh"
+	"edms/src/modules/quytrinh/quytrinh"
 	"edms/src/modules/taikhoan/taikhoan"
 	"edms/src/modules/tep/tep"
+	"edms/src/modules/thongbao/thongbao"
 	"edms/src/modules/tochuc/tochuc"
 	"edms/src/platform/baomat"
 	"edms/src/platform/config"
 	"edms/src/platform/httpx"
 	"edms/src/platform/secmw"
+	"edms/src/platform/sse"
 )
 
 // App gom các thành phần đã lắp để phục vụ HTTP.
@@ -67,12 +72,23 @@ func LapApp(ctx context.Context, cfg config.CauHinh, pool *pgxpool.Pool, log *sl
 	// Bật phạm vi FOLDER/DOC cho PDP bằng bộ phân giải đường dẫn thư mục của module hồ sơ.
 	pqMod.DatPhanGiaiThuMuc(hosoMod)
 
+	// --- Quy trình động + Phát hành + Bình luận + Thông báo (đợt 1 slice nghiệp vụ) ---
+	hub := sse.HubMoi()                    // hub SSE một chiều dùng chung toàn hệ (trong tiến trình)
+	thongbaoMod := thongbao.Moi(pool, hub) // hộp thông báo + fan-out SSE per-user
+	// Máy quy trình tự xây: OrgResolver=tochuc (phân giải người động), Notifier=thongbao.
+	quytrinhMod := quytrinh.Moi(pool, tochucMod, thongbaoMod)
+	phathanhMod := phathanh.Moi(pool, thongbaoMod)
+	binhluanMod := binhluan.Moi(pool, hub, thongbaoMod)
+
 	// --- Đăng ký + đồng bộ quyền của các module (REQ-09) ---
 	reg := pqMod.Registry()
 	reg.DangKy(tochucMod)
 	reg.DangKy(taikhoanMod)
 	reg.DangKy(hethongMod)
 	reg.DangKy(hosoMod)
+	reg.DangKy(quytrinhMod)
+	reg.DangKy(phathanhMod)
+	reg.DangKy(binhluanMod)
 	if them, goBo, err := reg.DongBo(ctx); err != nil {
 		return nil, err
 	} else {
@@ -89,6 +105,10 @@ func LapApp(ctx context.Context, cfg config.CauHinh, pool *pgxpool.Pool, log *sl
 	hethongMod.DangKyHTTP(mux, pdp)
 	tepMod.DangKyHTTP(mux, pdp)
 	hosoMod.DangKyHTTP(mux, pdp)
+	quytrinhMod.DangKyHTTP(mux, pdp)
+	phathanhMod.DangKyHTTP(mux, pdp)
+	binhluanMod.DangKyHTTP(mux, pdp)
+	thongbaoMod.DangKyHTTP(mux) // hộp thông báo + SSE per-user (xác thực qua chuỗi phiên)
 
 	// --- Security Middleware Platform: chuỗi 10 lớp dùng chung (secmw) ---
 	// Lớp 1 RequestID/Recovery, 2 Security Headers, 3 Size/Timeout, 4 Rate Limit,

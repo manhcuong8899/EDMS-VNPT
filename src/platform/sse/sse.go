@@ -49,6 +49,47 @@ func (h *Hub) DangKy(kenh string) (<-chan SuKien, func()) {
 	return ch, huy
 }
 
+// DangKyNhieu đăng ký nhận sự kiện trên NHIỀU kênh cùng lúc (fan-in về một kênh nhận) và
+// trả hàm huỷ gộp. Dùng cho lọc phạm vi nhìn thấy theo kênh (ALL/INTERNAL/per-user): phiên
+// chỉ đăng ký các kênh mình đủ điều kiện nên không bao giờ nhận sự kiện ngoài phạm vi (BR-06).
+func (h *Hub) DangKyNhieu(kenhs ...string) (<-chan SuKien, func()) {
+	out := make(chan SuKien, 16)
+	var huys []func()
+	done := make(chan struct{})
+	for _, k := range kenhs {
+		ch, huy := h.DangKy(k)
+		huys = append(huys, huy)
+		go func(ch <-chan SuKien) {
+			for {
+				select {
+				case <-done:
+					return
+				case sk, mo := <-ch:
+					if !mo {
+						return
+					}
+					select {
+					case out <- sk:
+					case <-done:
+						return
+					default:
+					}
+				}
+			}
+		}(ch)
+	}
+	var motLan sync.Once
+	huy := func() {
+		motLan.Do(func() {
+			close(done)
+			for _, h := range huys {
+				h()
+			}
+		})
+	}
+	return out, huy
+}
+
 // Phat đẩy sự kiện tới mọi thuê bao của kênh (không chặn: bỏ qua thuê bao đầy).
 func (h *Hub) Phat(kenh string, sk SuKien) {
 	h.mu.RLock()
