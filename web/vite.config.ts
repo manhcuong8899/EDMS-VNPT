@@ -9,9 +9,41 @@ import { VitePWA } from 'vite-plugin-pwa';
 //   (giữ cookie __Host- hoạt động). Đích proxy đọc từ EDMS_API_PROXY (mặc định localhost:8080).
 export default defineConfig(() => {
   const proxyTarget = process.env.EDMS_API_PROXY || 'http://localhost:8080';
-  const apiPaths = ['/auth', '/xac-thuc', '/api', '/healthz'];
+  // Tiền tố API backend phục vụ. Gồm /auth, /xac-thuc, /api, /healthz và các
+  // tiền tố nghiệp vụ TRẦN (không có /api) do các module đăng ký ở gốc.
+  const apiPaths = [
+    '/auth',
+    '/xac-thuc',
+    '/api',
+    '/healthz',
+    '/binh-luan',
+    '/bo-ho-so',
+    '/danh-muc',
+    '/du-an',
+    '/gan-vai-tro',
+    '/nguoi-dung',
+    '/nhat-ky',
+    '/nhiem-vu',
+    '/nhom',
+    '/phat-hanh',
+    '/phien-dang-nhap',
+    '/quy-trinh',
+    '/quyen',
+    '/tai-len',
+    '/tai-lieu',
+    '/tham-so',
+    '/thong-bao',
+    '/thu-muc',
+    '/uy-quyen',
+    '/vai-tro',
+    '/y-kien',
+  ];
   const proxy = Object.fromEntries(
     apiPaths.map((p) => [p, { target: proxyTarget, changeOrigin: true }]),
+  );
+  // Regex cho denylist điều hướng ngoại tuyến (khớp mọi tiền tố API).
+  const apiDenylist = apiPaths.map(
+    (p) => new RegExp('^' + p.replace(/[/\-]/g, '\\$&') + '(/|$)'),
   );
 
   return {
@@ -46,12 +78,12 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           navigateFallback: '/index.html',
           // Trang ngoại tuyến cho điều hướng khi mất mạng.
-          navigateFallbackDenylist: [/^\/(auth|xac-thuc|api|healthz)\//],
+          navigateFallbackDenylist: apiDenylist,
           runtimeCaching: [
             {
               // KHÔNG cache phản hồi API (dữ liệu nhạy cảm; backend đặt no-store).
               urlPattern: ({ url }) =>
-                ['/auth', '/xac-thuc', '/api'].some((p) => url.pathname.startsWith(p)),
+                apiPaths.some((p) => url.pathname.startsWith(p)),
               handler: 'NetworkOnly',
             },
           ],
