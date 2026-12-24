@@ -1,0 +1,407 @@
+﻿Mã quyền,Phân hệ,Nhóm HS-02,Tên nhóm,Mã HS-02 nguồn,Chức năng HS-02,Thao tác,Vai trò mặc định (HS-02)
+PERM.I.1.VIEW,I,I.1,Dự án trên EDMS,I.1.01,Tra cứu danh sách dự án,Xem / Tra cứu,"Quản lý dự án, Thành viên dự án (theo quyền được cấp), Quản lý dự án, Quản trị nghiệp vụ (người được cấp quyền Khởi tạo dự án), Mọi người dùng, Quản trị nghiệp vụ."
+PERM.I.1.VIEW,I,I.1,Dự án trên EDMS,I.1.02,Xem chi tiết dự án,Xem / Tra cứu,"Quản lý dự án, Thành viên dự án (theo quyền được cấp), Quản lý dự án, Quản trị nghiệp vụ (người được cấp quyền Khởi tạo dự án), Mọi người dùng, Quản trị nghiệp vụ."
+PERM.I.1.CREATE_PROJECT,I,I.1,Dự án trên EDMS,I.1.03,Khởi tạo dự án từ mẫu cấu trúc,Khởi tạo dự án,"Quản lý dự án, Thành viên dự án (theo quyền được cấp), Quản lý dự án, Quản trị nghiệp vụ (người được cấp quyền Khởi tạo dự án), Mọi người dùng, Quản trị nghiệp vụ."
+PERM.I.1.CREATE_PROJECT,I,I.1,Dự án trên EDMS,I.1.04,Khởi tạo dự án bằng cách sao chép cấu trúc,Khởi tạo dự án,"Quản lý dự án, Thành viên dự án (theo quyền được cấp), Quản lý dự án, Quản trị nghiệp vụ (người được cấp quyền Khởi tạo dự án), Mọi người dùng, Quản trị nghiệp vụ."
+PERM.I.1.UPDATE,I,I.1,Dự án trên EDMS,I.1.04,Khởi tạo dự án bằng cách sao chép cấu trúc,Sửa / Cập nhật / Cấu hình,"Quản lý dự án, Thành viên dự án (theo quyền được cấp), Quản lý dự án, Quản trị nghiệp vụ (người được cấp quyền Khởi tạo dự án), Mọi người dùng, Quản trị nghiệp vụ."
+PERM.I.1.UPDATE,I,I.1,Dự án trên EDMS,I.1.05,Cập nhật thông tin dự án,Sửa / Cập nhật / Cấu hình,"Quản lý dự án, Thành viên dự án (theo quyền được cấp), Quản lý dự án, Quản trị nghiệp vụ (người được cấp quyền Khởi tạo dự án), Mọi người dùng, Quản trị nghiệp vụ."
+PERM.I.1.CHANGE_STATE,I,I.1,Dự án trên EDMS,I.1.06,Chuyển trạng thái dự án,Chuyển trạng thái dự án,"Quản lý dự án, Thành viên dự án (theo quyền được cấp), Quản lý dự án, Quản trị nghiệp vụ (người được cấp quyền Khởi tạo dự án), Mọi người dùng, Quản trị nghiệp vụ."
+PERM.I.1.EXPORT_EXCEL,I,I.1,Dự án trên EDMS,I.1.07,Export danh sách dự án,Xuất Excel / Export,"Quản lý dự án, Thành viên dự án (theo quyền được cấp), Quản lý dự án, Quản trị nghiệp vụ (người được cấp quyền Khởi tạo dự án), Mọi người dùng, Quản trị nghiệp vụ."
+PERM.I.1.UPDATE,I,I.1,Dự án trên EDMS,I.1.08,Cấu hình tuỳ chọn nghiệp vụ của dự án,Sửa / Cập nhật / Cấu hình,"Quản lý dự án, Thành viên dự án (theo quyền được cấp), Quản lý dự án, Quản trị nghiệp vụ (người được cấp quyền Khởi tạo dự án), Mọi người dùng, Quản trị nghiệp vụ."
+PERM.I.2.VIEW,I,I.2,Thành viên dự án,I.2.01,Tra cứu danh sách thành viên dự án,Xem / Tra cứu,"Quản lý dự án, Thành viên dự án (theo quyền được cấp)."
+PERM.I.2.CREATE,I,I.2,Thành viên dự án,I.2.02,Thêm thành viên dự án,Thêm / Tạo mới,"Quản lý dự án, Thành viên dự án (theo quyền được cấp)."
+PERM.I.2.UPDATE,I,I.2,Thành viên dự án,I.2.03,Sửa vai trò thành viên dự án,Sửa / Cập nhật / Cấu hình,"Quản lý dự án, Thành viên dự án (theo quyền được cấp)."
+PERM.I.2.DELETE,I,I.2,Thành viên dự án,I.2.04,Gỡ thành viên khỏi dự án,Xoá / Gỡ,"Quản lý dự án, Thành viên dự án (theo quyền được cấp)."
+PERM.I.2.IMPORT_EXCEL,I,I.2,Thành viên dự án,I.2.05,Import thành viên dự án từ Excel,Nhập Excel / Nhập dữ liệu,"Quản lý dự án, Thành viên dự án (theo quyền được cấp)."
+PERM.I.2.EXPORT_EXCEL,I,I.2,Thành viên dự án,I.2.06,Export danh sách thành viên dự án,Xuất Excel / Export,"Quản lý dự án, Thành viên dự án (theo quyền được cấp)."
+PERM.I.3.VIEW,I,I.3,Cây thư mục dự án,I.3.01,Xem cây thư mục dự án,Xem / Tra cứu,Thành viên dự án (theo quyền được cấp).
+PERM.I.3.CREATE,I,I.3,Cây thư mục dự án,I.3.02,Thêm thư mục,Thêm / Tạo mới,Thành viên dự án (theo quyền được cấp).
+PERM.I.3.UPDATE,I,I.3,Cây thư mục dự án,I.3.03,Sửa thư mục,Sửa / Cập nhật / Cấu hình,Thành viên dự án (theo quyền được cấp).
+PERM.I.3.UPDATE,I,I.3,Cây thư mục dự án,I.3.04,Di chuyển thư mục,Sửa / Cập nhật / Cấu hình,Thành viên dự án (theo quyền được cấp).
+PERM.I.3.DELETE,I,I.3,Cây thư mục dự án,I.3.05,Xoá thư mục,Xoá / Gỡ,Thành viên dự án (theo quyền được cấp).
+PERM.I.4.VIEW,I,I.4,Phân quyền thư mục và bộ hồ sơ,I.4.01,Xem bảng quyền,Xem / Tra cứu,"Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.I.4.CREATE,I,I.4,Phân quyền thư mục và bộ hồ sơ,I.4.02,Thêm quyền,Thêm / Tạo mới,"Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.I.4.UPDATE,I,I.4,Phân quyền thư mục và bộ hồ sơ,I.4.03,Sửa mức quyền / Thu hồi quyền,Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.I.4.INHERIT_TOGGLE,I,I.4,Phân quyền thư mục và bộ hồ sơ,I.4.04,Ngắt / Khôi phục kế thừa quyền,Ngắt / Khôi phục kế thừa quyền,"Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.I.4.VIEW,I,I.4,Phân quyền thư mục và bộ hồ sơ,I.4.05,Xem quyền hiệu lực của người dùng,Xem / Tra cứu,"Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.I.5.VIEW,I,I.5,Bộ hồ sơ,I.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ hồ sơ",Xem / Tra cứu,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.CREATE,I,I.5,Bộ hồ sơ,I.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ hồ sơ",Thêm / Tạo mới,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.UPDATE,I,I.5,Bộ hồ sơ,I.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ hồ sơ",Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.TOGGLE_ACTIVE,I,I.5,Bộ hồ sơ,I.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ hồ sơ",Kích hoạt / Ngừng sử dụng,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.DELETE,I,I.5,Bộ hồ sơ,I.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ hồ sơ",Xoá / Gỡ,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.EXPORT_EXCEL,I,I.5,Bộ hồ sơ,I.5.02,Export danh sách bộ hồ sơ,Xuất Excel / Export,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.VIEW,I,I.5,Bộ hồ sơ,I.5.03,Xem chi tiết bộ hồ sơ,Xem / Tra cứu,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.UPDATE,I,I.5,Bộ hồ sơ,I.5.04,Cập nhật thông tin bộ hồ sơ,Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.MANAGE,I,I.5,Bộ hồ sơ,I.5.05,Quản lý nhóm con trong bộ hồ sơ,Quản lý mục con,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.DISCARD,I,I.5,Bộ hồ sơ,I.5.06,Huỷ bộ hồ sơ nháp,Huỷ bản nháp,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.UPDATE,I,I.5,Bộ hồ sơ,I.5.07,Di chuyển bộ hồ sơ,Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.UPDATE,I,I.5,Bộ hồ sơ,I.5.08,Sao chép bộ hồ sơ,Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.UPDATE,I,I.5,Bộ hồ sơ,I.5.09,Mở lần sửa đổi bộ hồ sơ đã phát hành,Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.5.UPDATE,I,I.5,Bộ hồ sơ,I.5.10,Huỷ lần sửa đổi,Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.6.VIEW,I,I.6,Tài liệu trong bộ hồ sơ,I.6.01,Tra cứu danh sách tài liệu,Xem / Tra cứu,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.VIEW,I,I.6,Tài liệu trong bộ hồ sơ,I.6.02,Xem chi tiết tài liệu,Xem / Tra cứu,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.UPLOAD,I,I.6,Tài liệu trong bộ hồ sơ,I.6.03,Tải lên tài liệu,Tải lên tệp,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.UPLOAD,I,I.6,Tài liệu trong bộ hồ sơ,I.6.04,Bổ sung tệp tham chiếu của mô hình,Tải lên tệp,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.UPLOAD,I,I.6,Tài liệu trong bộ hồ sơ,I.6.05,Tải phiên bản mới cho tài liệu,Tải lên tệp,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.UPDATE,I,I.6,Tài liệu trong bộ hồ sơ,I.6.06,Cập nhật thông tin tài liệu,Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.PRINT,I,I.6,Tài liệu trong bộ hồ sơ,I.6.06,Cập nhật thông tin tài liệu,In,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.UPDATE,I,I.6,Tài liệu trong bộ hồ sơ,I.6.07,Cập nhật thông tin tài liệu hàng loạt,Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.PRINT,I,I.6,Tài liệu trong bộ hồ sơ,I.6.07,Cập nhật thông tin tài liệu hàng loạt,In,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.IMPORT_EXCEL,I,I.6,Tài liệu trong bộ hồ sơ,I.6.08,Export / Import thông tin tài liệu bằng Excel,Nhập Excel / Nhập dữ liệu,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.EXPORT_EXCEL,I,I.6,Tài liệu trong bộ hồ sơ,I.6.08,Export / Import thông tin tài liệu bằng Excel,Xuất Excel / Export,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.PRINT,I,I.6,Tài liệu trong bộ hồ sơ,I.6.08,Export / Import thông tin tài liệu bằng Excel,In,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.CHECKOUT,I,I.6,Tài liệu trong bộ hồ sơ,I.6.09,Khoá tài liệu để sửa (check-out),Khoá sửa (check-out),"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.UPDATE,I,I.6,Tài liệu trong bộ hồ sơ,I.6.09,Khoá tài liệu để sửa (check-out),Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.CHECKIN,I,I.6,Tài liệu trong bộ hồ sơ,I.6.10,Trả tệp đã sửa (check-in),Trả tệp (check-in),"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.UPDATE,I,I.6,Tài liệu trong bộ hồ sơ,I.6.10,Trả tệp đã sửa (check-in),Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.FORCE_UNLOCK,I,I.6,Tài liệu trong bộ hồ sơ,I.6.11,Huỷ khoá / Buộc mở khoá tài liệu,Buộc mở khoá,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.UPDATE,I,I.6,Tài liệu trong bộ hồ sơ,I.6.12,Di chuyển tài liệu,Sửa / Cập nhật / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.DELETE,I,I.6,Tài liệu trong bộ hồ sơ,I.6.13,Xoá tài liệu,Xoá / Gỡ,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.DOWNLOAD,I,I.6,Tài liệu trong bộ hồ sơ,I.6.14,Tải xuống tài liệu,Tải tệp xuống,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.DOWNLOAD,I,I.6,Tài liệu trong bộ hồ sơ,I.6.15,Tải xuống cả bộ hồ sơ / nhiều tài liệu,Tải tệp xuống,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.CONFIG,I,I.6,Tài liệu trong bộ hồ sơ,I.6.16,Khai báo mẫu khung tên của dự án,Khai báo / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.EXPORT_EXCEL,I,I.6,Tài liệu trong bộ hồ sơ,I.6.17,Trích xuất thông tin từ khung tên bản vẽ,Xuất Excel / Export,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.6.CONFIG,I,I.6,Tài liệu trong bộ hồ sơ,I.6.17,Trích xuất thông tin từ khung tên bản vẽ,Khai báo / Cấu hình,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ, Quản lý dự án."
+PERM.I.7.VIEW,I,I.7,Phiên bản và lịch sử,I.7.01,Xem danh sách phiên bản tài liệu,Xem / Tra cứu,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.7.RESTORE_VER,I,I.7,Phiên bản và lịch sử,I.7.02,Khôi phục phiên bản cũ,Khôi phục phiên bản cũ,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.7.COMPARE,I,I.7,Phiên bản và lịch sử,I.7.03,So sánh hai phiên bản bản vẽ 2D,So sánh phiên bản,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.7.COMPARE,I,I.7,Phiên bản và lịch sử,I.7.04,So sánh hai phiên bản mô hình 3D,So sánh phiên bản,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.7.VIEW,I,I.7,Phiên bản và lịch sử,I.7.05,Xem lịch sử thao tác bộ hồ sơ,Xem / Tra cứu,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.7.EXPORT_EXCEL,I,I.7,Phiên bản và lịch sử,I.7.06,Export lịch sử thao tác bộ hồ sơ,Xuất Excel / Export,"Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.I.8.VIEW,I,I.8,"Xem trực tuyến bản vẽ, mô hình",I.8.01,Xem bản vẽ 2D và văn bản,Xem / Tra cứu,Thành viên dự án (theo quyền được cấp).
+PERM.I.8.MEASURE,I,I.8,"Xem trực tuyến bản vẽ, mô hình",I.8.02,Đo trên bản vẽ 2D,Đo trên bản vẽ / mô hình,Thành viên dự án (theo quyền được cấp).
+PERM.I.8.PRINT,I,I.8,"Xem trực tuyến bản vẽ, mô hình",I.8.03,In tài liệu từ trình xem,In,Thành viên dự án (theo quyền được cấp).
+PERM.I.8.VIEW,I,I.8,"Xem trực tuyến bản vẽ, mô hình",I.8.04,Xem mô hình 3D,Xem / Tra cứu,Thành viên dự án (theo quyền được cấp).
+PERM.I.8.VIEW,I,I.8,"Xem trực tuyến bản vẽ, mô hình",I.8.05,"Xem thuộc tính cấu kiện, mặt cắt, đo 3D",Xem / Tra cứu,Thành viên dự án (theo quyền được cấp).
+PERM.I.8.MEASURE,I,I.8,"Xem trực tuyến bản vẽ, mô hình",I.8.05,"Xem thuộc tính cấu kiện, mặt cắt, đo 3D",Đo trên bản vẽ / mô hình,Thành viên dự án (theo quyền được cấp).
+PERM.I.8.VIEW,I,I.8,"Xem trực tuyến bản vẽ, mô hình",I.8.06,Xem hợp nhất nhiều mô hình,Xem / Tra cứu,Thành viên dự án (theo quyền được cấp).
+PERM.I.10.VIEW,I,I.10,Thùng rác dự án,I.10.01,Tra cứu thùng rác,Xem / Tra cứu,Quản lý dự án.
+PERM.I.10.RESTORE,I,I.10,Thùng rác dự án,I.10.02,Khôi phục mục đã xoá,Khôi phục mục đã xoá,Quản lý dự án.
+PERM.I.10.DELETE,I,I.10,Thùng rác dự án,I.10.02,Khôi phục mục đã xoá,Xoá / Gỡ,Quản lý dự án.
+PERM.I.10.PURGE,I,I.10,Thùng rác dự án,I.10.03,Xoá vĩnh viễn,Xoá vĩnh viễn,Quản lý dự án.
+PERM.I.10.DELETE,I,I.10,Thùng rác dự án,I.10.03,Xoá vĩnh viễn,Xoá / Gỡ,Quản lý dự án.
+PERM.II.1.PRECHECK_SUBMIT,II,II.1,Trình bộ hồ sơ,II.1.01,Kiểm tra điều kiện trình,Kiểm tra điều kiện trình,Người lập hồ sơ.
+PERM.II.1.SUBMIT,II,II.1,Trình bộ hồ sơ,II.1.02,Trình bộ hồ sơ,Trình vào quy trình,Người lập hồ sơ.
+PERM.II.1.RESUBMIT,II,II.1,Trình bộ hồ sơ,II.1.03,Trình lại bộ hồ sơ bị trả lại,Trình lại,Người lập hồ sơ.
+PERM.II.1.RETURN,II,II.1,Trình bộ hồ sơ,II.1.03,Trình lại bộ hồ sơ bị trả lại,Trả lại,Người lập hồ sơ.
+PERM.II.1.SUBMIT,II,II.1,Trình bộ hồ sơ,II.1.04,Thu hồi bộ hồ sơ đã trình,Trình vào quy trình,Người lập hồ sơ.
+PERM.II.1.WITHDRAW,II,II.1,Trình bộ hồ sơ,II.1.04,Thu hồi bộ hồ sơ đã trình,Thu hồi,Người lập hồ sơ.
+PERM.II.2.VIEW,II,II.2,Việc của tôi,II.2.01,Tra cứu danh sách việc cần xử lý,Xem / Tra cứu,"Người lập hồ sơ, Người kiểm tra, Người phê duyệt, Đầu mối phát hành, Mọi người dùng."
+PERM.II.2.VIEW,II,II.2,Việc của tôi,II.2.02,Tra cứu danh sách việc đã xử lý,Xem / Tra cứu,"Người lập hồ sơ, Người kiểm tra, Người phê duyệt, Đầu mối phát hành, Mọi người dùng."
+PERM.II.2.TRACK,II,II.2,Việc của tôi,II.2.03,Theo dõi hồ sơ tôi lập,Theo dõi,"Người lập hồ sơ, Người kiểm tra, Người phê duyệt, Đầu mối phát hành, Mọi người dùng."
+PERM.II.3.OPEN_TASK,II,II.3,Xử lý bước kiểm tra – phê duyệt,II.3.01,Mở hồ sơ cần xử lý,Mở hồ sơ cần xử lý,"Người kiểm tra, Người phê duyệt."
+PERM.II.3.APPROVE_PASS,II,II.3,Xử lý bước kiểm tra – phê duyệt,II.3.02,Duyệt Đạt hoặc Đạt kèm lưu ý và chuyển bước,Duyệt Đạt / chuyển bước,"Người kiểm tra, Người phê duyệt."
+PERM.II.3.RETURN,II,II.3,Xử lý bước kiểm tra – phê duyệt,II.3.03,Trả lại bộ hồ sơ,Trả lại,"Người kiểm tra, Người phê duyệt."
+PERM.II.4.REVIEW_ADD,II,II.4,Ý kiến kiểm tra,II.4.01,Thêm ý kiến đánh dấu trên bản vẽ 2D,Thêm ý kiến kiểm tra,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.CREATE,II,II.4,Ý kiến kiểm tra,II.4.01,Thêm ý kiến đánh dấu trên bản vẽ 2D,Thêm / Tạo mới,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.REVIEW_ADD,II,II.4,Ý kiến kiểm tra,II.4.02,Thêm ý kiến trên mô hình 3D,Thêm ý kiến kiểm tra,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.CREATE,II,II.4,Ý kiến kiểm tra,II.4.02,Thêm ý kiến trên mô hình 3D,Thêm / Tạo mới,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.REVIEW_ADD,II,II.4,Ý kiến kiểm tra,II.4.03,Thêm ý kiến chung cho bộ hồ sơ,Thêm ý kiến kiểm tra,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.CREATE,II,II.4,Ý kiến kiểm tra,II.4.03,Thêm ý kiến chung cho bộ hồ sơ,Thêm / Tạo mới,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.REVIEW_EDIT,II,II.4,Ý kiến kiểm tra,II.4.04,Sửa / Xoá ý kiến,Sửa ý kiến,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.REVIEW_DELETE,II,II.4,Ý kiến kiểm tra,II.4.04,Sửa / Xoá ý kiến,Xoá ý kiến,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.UPDATE,II,II.4,Ý kiến kiểm tra,II.4.04,Sửa / Xoá ý kiến,Sửa / Cập nhật / Cấu hình,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.VIEW,II,II.4,Ý kiến kiểm tra,II.4.05,Tra cứu danh sách ý kiến,Xem / Tra cứu,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.REVIEW_REPLY,II,II.4,Ý kiến kiểm tra,II.4.06,Phản hồi ý kiến,Phản hồi ý kiến,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.REVIEW_CLOSE,II,II.4,Ý kiến kiểm tra,II.4.07,Đóng / Mở lại ý kiến,Đóng / Mở lại ý kiến,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.4.EXPORT,II,II.4,Ý kiến kiểm tra,II.4.08,Export phiếu ý kiến,Xuất phiếu ý kiến,"Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Người lập hồ sơ."
+PERM.II.5.DELEGATE_CREATE,II,II.5,Điều phối công việc,II.5.01,Tạo uỷ quyền xử lý,Tạo uỷ quyền,"Quản lý dự án, Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.II.5.DELEGATE_MANAGE,II,II.5,Điều phối công việc,II.5.02,Tra cứu / Huỷ uỷ quyền,Tra cứu / Huỷ uỷ quyền,"Quản lý dự án, Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.II.5.VIEW,II,II.5,Điều phối công việc,II.5.02,Tra cứu / Huỷ uỷ quyền,Xem / Tra cứu,"Quản lý dự án, Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.II.5.REASSIGN,II,II.5,Điều phối công việc,II.5.03,Chuyển người xử lý một công việc,Chuyển người xử lý,"Quản lý dự án, Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.II.5.REASSIGN,II,II.5,Điều phối công việc,II.5.04,Chuyển hàng loạt công việc của một người,Chuyển người xử lý,"Quản lý dự án, Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.II.5.TRANSFER_LEAD,II,II.5,Điều phối công việc,II.5.05,Chuyển quyền chủ trì bộ hồ sơ,Chuyển quyền chủ trì,"Quản lý dự án, Người kiểm tra, Người phê duyệt, Thành viên dự án (theo quyền được cấp), Quản trị hệ thống."
+PERM.II.6.COMMENT_EDIT,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.01,"Bôi chọn đoạn chữ để bình luận, tô sáng, đề nghị sửa",Sửa bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_ADD,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.01,"Bôi chọn đoạn chữ để bình luận, tô sáng, đề nghị sửa",Thêm bình luận trên tài liệu,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.UPDATE,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.01,"Bôi chọn đoạn chữ để bình luận, tô sáng, đề nghị sửa",Sửa / Cập nhật / Cấu hình,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_ADD,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.02,"Ghim điểm, khung vùng, mũi tên, vẽ tự do trên trang",Thêm bình luận trên tài liệu,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_ADD,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.03,"Bình luận theo cấu kiện, góc nhìn trên mô hình 3D",Thêm bình luận trên tài liệu,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_REPLY,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.04,"Trả lời, nhắc tên bằng @, đính kèm ảnh, tệp",Trả lời / nhắc tên trong bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_ASSIGN,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.05,Giao người xử lý và hạn cho bình luận,Giao người xử lý bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_SCOPE,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.06,"Chọn phạm vi nhìn thấy nội bộ, nhóm, mọi người xem",Đặt phạm vi nhìn thấy bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_EDIT,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.07,Sửa / Xoá bình luận của mình,Sửa bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_DELETE,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.07,Sửa / Xoá bình luận của mình,Xoá bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.UPDATE,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.07,Sửa / Xoá bình luận của mình,Sửa / Cập nhật / Cấu hình,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_CLOSE,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.08,Đóng / Mở lại bình luận,Đóng / Mở lại bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_VIEW,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.09,"Xem, lọc danh sách bình luận và đi tới vị trí",Xem / lọc bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_LIVE,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.10,Hiển thị bình luận mới tức thời,Nhận bình luận tức thời,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_CARRY,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.11,"Chuyển bình luận sang phiên bản mới, xác nhận vị trí",Chuyển bình luận sang phiên bản mới,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_CONVERT,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.12,Chuyển bình luận thành ý kiến kiểm tra hoặc yêu cầu làm rõ,Chuyển bình luận thành ý kiến/RFI,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.EXPORT,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.13,Xuất PDF kèm bình luận,Xuất PDF kèm bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.EXPORT,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.14,Export bảng tổng hợp bình luận và phản hồi,Xuất bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.EXPORT,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.15,Export / Import bình luận mô hình theo BCF,Xuất bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.IMPORT,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.15,Export / Import bình luận mô hình theo BCF,Nhập bình luận (BCF),"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.II.6.COMMENT_TOGGLE,II,II.6,Bình luận trực tiếp trên tài liệu (bắt buộc),II.6.16,"Bật / Tắt bình luận theo dự án, trạng thái hồ sơ",Bật / Tắt bình luận,"Mọi người dùng được cấp quyền Bình luận, kể cả đối tác; Quản lý dự án (cấu hình)."
+PERM.III.1.VIEW,III,III.1,Tiếp nhận hồ sơ chờ phát hành,III.1.01,Tra cứu danh sách chờ phát hành,Xem / Tra cứu,Đầu mối phát hành.
+PERM.III.1.PRECHECK_RELEASE,III,III.1,Tiếp nhận hồ sơ chờ phát hành,III.1.02,Kiểm tra điều kiện phát hành,Kiểm tra điều kiện phát hành,Đầu mối phát hành.
+PERM.III.1.RELEASE_CONFIRM,III,III.1,Tiếp nhận hồ sơ chờ phát hành,III.1.03,Xác nhận đủ điều kiện phát hành,Xác nhận đủ điều kiện phát hành,Đầu mối phát hành.
+PERM.III.1.RETURN,III,III.1,Tiếp nhận hồ sơ chờ phát hành,III.1.04,Trả lại tại bước phát hành,Trả lại,Đầu mối phát hành.
+PERM.III.2.RELEASE,III,III.2,Phát hành,III.2.01,Phát hành ngay,Phát hành,Đầu mối phát hành.
+PERM.III.2.SCHEDULE_RELEASE,III,III.2,Phát hành,III.2.02,Hẹn giờ phát hành,Hẹn giờ phát hành,Đầu mối phát hành.
+PERM.III.2.CANCEL_SCHEDULE,III,III.2,Phát hành,III.2.03,Huỷ hẹn giờ phát hành,Huỷ hẹn giờ phát hành,Đầu mối phát hành.
+PERM.III.2.RELEASE,III,III.2,Phát hành,III.2.04,Phát hành bổ sung người nhận,Phát hành,Đầu mối phát hành.
+PERM.III.2.REVOKE_RELEASE,III,III.2,Phát hành,III.2.05,Huỷ hiệu lực hồ sơ đã phát hành,Huỷ hiệu lực hồ sơ đã phát hành,Đầu mối phát hành.
+PERM.III.3.VIEW,III,III.3,Hồ sơ được phát hành cho tôi,III.3.01,Tra cứu hồ sơ được phát hành cho tôi,Xem / Tra cứu,Người nhận phát hành.
+PERM.III.3.VIEW,III,III.3,Hồ sơ được phát hành cho tôi,III.3.02,Xem hồ sơ được phát hành,Xem / Tra cứu,Người nhận phát hành.
+PERM.III.3.ACK_RECEIPT,III,III.3,Hồ sơ được phát hành cho tôi,III.3.03,Xác nhận đã nhận hồ sơ,Xác nhận đã nhận hồ sơ,Người nhận phát hành.
+PERM.III.4.VIEW,III,III.4,Sổ phát hành,III.4.01,Tra cứu sổ phát hành,Xem / Tra cứu,"Đầu mối phát hành, Quản lý dự án."
+PERM.III.4.VIEW,III,III.4,Sổ phát hành,III.4.02,Xem chi tiết phiếu phát hành,Xem / Tra cứu,"Đầu mối phát hành, Quản lý dự án."
+PERM.III.4.EXPORT_EXCEL,III,III.4,Sổ phát hành,III.4.03,In phiếu phát hành / Export sổ phát hành,Xuất Excel / Export,"Đầu mối phát hành, Quản lý dự án."
+PERM.III.4.PRINT,III,III.4,Sổ phát hành,III.4.03,In phiếu phát hành / Export sổ phát hành,In,"Đầu mối phát hành, Quản lý dự án."
+PERM.III.4.REMIND,III,III.4,Sổ phát hành,III.4.04,Nhắc người nhận chưa xác nhận,Nhắc người nhận,"Đầu mối phát hành, Quản lý dự án."
+PERM.IV.1.VIEW,IV,IV.1,Danh sách quy trình,IV.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy trình",Xem / Tra cứu,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.1.CREATE,IV,IV.1,Danh sách quy trình,IV.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy trình",Thêm / Tạo mới,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.1.UPDATE,IV,IV.1,Danh sách quy trình,IV.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy trình",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.1.TOGGLE_ACTIVE,IV,IV.1,Danh sách quy trình,IV.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy trình",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.1.DELETE,IV,IV.1,Danh sách quy trình,IV.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy trình",Xoá / Gỡ,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.1.VIEW,IV,IV.1,Danh sách quy trình,IV.1.02,Xem chi tiết quy trình,Xem / Tra cứu,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.1.UPDATE,IV,IV.1,Danh sách quy trình,IV.1.03,Sửa thông tin quy trình,Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.1.TOGGLE_ACTIVE,IV,IV.1,Danh sách quy trình,IV.1.04,Kích hoạt quy trình,Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.1.TOGGLE_ACTIVE,IV,IV.1,Danh sách quy trình,IV.1.05,Ngừng sử dụng quy trình,Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.1.UPDATE,IV,IV.1,Danh sách quy trình,IV.1.06,Nhân bản quy trình,Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Quản lý dự án, Quản lý dự án (chỉ xem)."
+PERM.IV.2.CREATE,IV,IV.2,Cấu hình bước quy trình,IV.2.01,Thêm bước quy trình,Thêm / Tạo mới,Quản trị nghiệp vụ.
+PERM.IV.2.UPDATE,IV,IV.2,Cấu hình bước quy trình,IV.2.02,Sửa / Xoá / Sắp xếp bước quy trình,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.IV.2.DELETE,IV,IV.2,Cấu hình bước quy trình,IV.2.02,Sửa / Xoá / Sắp xếp bước quy trình,Xoá / Gỡ,Quản trị nghiệp vụ.
+PERM.IV.2.RESUBMIT,IV,IV.2,Cấu hình bước quy trình,IV.2.03,Cấu hình trả lại và trình lại,Trình lại,Quản trị nghiệp vụ.
+PERM.IV.2.RETURN,IV,IV.2,Cấu hình bước quy trình,IV.2.03,Cấu hình trả lại và trình lại,Trả lại,Quản trị nghiệp vụ.
+PERM.IV.2.UPDATE,IV,IV.2,Cấu hình bước quy trình,IV.2.03,Cấu hình trả lại và trình lại,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.IV.2.VALIDATE,IV,IV.2,Cấu hình bước quy trình,IV.2.04,Kiểm tra hợp lệ quy trình,Kiểm tra hợp lệ,Quản trị nghiệp vụ.
+PERM.IV.3.SUBMIT,IV,IV.3,Áp dụng quy trình cho dự án,IV.3.01,Gán quy trình mặc định cho thư mục / loại hồ sơ,Trình vào quy trình,Quản lý dự án.
+PERM.IV.3.UPDATE,IV,IV.3,Áp dụng quy trình cho dự án,IV.3.01,Gán quy trình mặc định cho thư mục / loại hồ sơ,Sửa / Cập nhật / Cấu hình,Quản lý dự án.
+PERM.IV.3.UPDATE,IV,IV.3,Áp dụng quy trình cho dự án,IV.3.02,Cấu hình ma trận người phụ trách,Sửa / Cập nhật / Cấu hình,Quản lý dự án.
+PERM.IV.3.IMPORT_EXCEL,IV,IV.3,Áp dụng quy trình cho dự án,IV.3.03,Import / Export ma trận người phụ trách,Nhập Excel / Nhập dữ liệu,Quản lý dự án.
+PERM.IV.3.EXPORT_EXCEL,IV,IV.3,Áp dụng quy trình cho dự án,IV.3.03,Import / Export ma trận người phụ trách,Xuất Excel / Export,Quản lý dự án.
+PERM.VI.1.VIEW,VI,VI.1,Danh mục dự án,VI.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá dự án",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.1.CREATE,VI,VI.1,Danh mục dự án,VI.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá dự án",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.1.UPDATE,VI,VI.1,Danh mục dự án,VI.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá dự án",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.1.TOGGLE_ACTIVE,VI,VI.1,Danh mục dự án,VI.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá dự án",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.1.DELETE,VI,VI.1,Danh mục dự án,VI.1.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá dự án",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.1.IMPORT_EXCEL,VI,VI.1,Danh mục dự án,VI.1.02,"Import từ Excel, export danh sách dự án",Nhập Excel / Nhập dữ liệu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.1.EXPORT_EXCEL,VI,VI.1,Danh mục dự án,VI.1.02,"Import từ Excel, export danh sách dự án",Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.2.VIEW,VI,VI.2,Danh mục giai đoạn thiết kế,VI.2.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá giai đoạn thiết kế",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.2.CREATE,VI,VI.2,Danh mục giai đoạn thiết kế,VI.2.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá giai đoạn thiết kế",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.2.UPDATE,VI,VI.2,Danh mục giai đoạn thiết kế,VI.2.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá giai đoạn thiết kế",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.2.TOGGLE_ACTIVE,VI,VI.2,Danh mục giai đoạn thiết kế,VI.2.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá giai đoạn thiết kế",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.2.DELETE,VI,VI.2,Danh mục giai đoạn thiết kế,VI.2.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá giai đoạn thiết kế",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.2.EXPORT_EXCEL,VI,VI.2,Danh mục giai đoạn thiết kế,VI.2.02,Export danh sách giai đoạn thiết kế,Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.3.VIEW,VI,VI.3,Danh mục hạng mục,VI.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá hạng mục",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.3.CREATE,VI,VI.3,Danh mục hạng mục,VI.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá hạng mục",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.3.UPDATE,VI,VI.3,Danh mục hạng mục,VI.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá hạng mục",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.3.TOGGLE_ACTIVE,VI,VI.3,Danh mục hạng mục,VI.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá hạng mục",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.3.DELETE,VI,VI.3,Danh mục hạng mục,VI.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá hạng mục",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.3.IMPORT_EXCEL,VI,VI.3,Danh mục hạng mục,VI.3.02,"Import từ Excel, export danh sách hạng mục",Nhập Excel / Nhập dữ liệu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.3.EXPORT_EXCEL,VI,VI.3,Danh mục hạng mục,VI.3.02,"Import từ Excel, export danh sách hạng mục",Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.4.VIEW,VI,VI.4,Danh mục bộ môn,VI.4.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ môn",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.4.CREATE,VI,VI.4,Danh mục bộ môn,VI.4.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ môn",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.4.UPDATE,VI,VI.4,Danh mục bộ môn,VI.4.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ môn",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.4.TOGGLE_ACTIVE,VI,VI.4,Danh mục bộ môn,VI.4.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ môn",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.4.DELETE,VI,VI.4,Danh mục bộ môn,VI.4.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ môn",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.4.IMPORT_EXCEL,VI,VI.4,Danh mục bộ môn,VI.4.02,"Import từ Excel, export danh sách bộ môn",Nhập Excel / Nhập dữ liệu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.4.EXPORT_EXCEL,VI,VI.4,Danh mục bộ môn,VI.4.02,"Import từ Excel, export danh sách bộ môn",Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.5.VIEW,VI,VI.5,Danh mục loại hồ sơ,VI.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại hồ sơ",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.5.CREATE,VI,VI.5,Danh mục loại hồ sơ,VI.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại hồ sơ",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.5.UPDATE,VI,VI.5,Danh mục loại hồ sơ,VI.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại hồ sơ",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.5.TOGGLE_ACTIVE,VI,VI.5,Danh mục loại hồ sơ,VI.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại hồ sơ",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.5.DELETE,VI,VI.5,Danh mục loại hồ sơ,VI.5.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại hồ sơ",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.5.IMPORT_EXCEL,VI,VI.5,Danh mục loại hồ sơ,VI.5.02,"Import từ Excel, export danh sách loại hồ sơ",Nhập Excel / Nhập dữ liệu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.5.EXPORT_EXCEL,VI,VI.5,Danh mục loại hồ sơ,VI.5.02,"Import từ Excel, export danh sách loại hồ sơ",Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.5.UPDATE,VI,VI.5,Danh mục loại hồ sơ,VI.5.03,Cấu hình loại hồ sơ,Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.6.VIEW,VI,VI.6,Danh mục loại tài liệu,VI.6.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại tài liệu",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.6.CREATE,VI,VI.6,Danh mục loại tài liệu,VI.6.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại tài liệu",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.6.UPDATE,VI,VI.6,Danh mục loại tài liệu,VI.6.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại tài liệu",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.6.TOGGLE_ACTIVE,VI,VI.6,Danh mục loại tài liệu,VI.6.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại tài liệu",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.6.DELETE,VI,VI.6,Danh mục loại tài liệu,VI.6.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá loại tài liệu",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.6.IMPORT_EXCEL,VI,VI.6,Danh mục loại tài liệu,VI.6.02,"Import từ Excel, export danh sách loại tài liệu",Nhập Excel / Nhập dữ liệu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.6.EXPORT_EXCEL,VI,VI.6,Danh mục loại tài liệu,VI.6.02,"Import từ Excel, export danh sách loại tài liệu",Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.VIEW,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mã mục đích sử dụng",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.CREATE,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mã mục đích sử dụng",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.UPDATE,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mã mục đích sử dụng",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.TOGGLE_ACTIVE,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mã mục đích sử dụng",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.DELETE,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mã mục đích sử dụng",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.EXPORT_EXCEL,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.02,Export danh sách mã mục đích sử dụng,Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.VIEW,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.03,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mục đích phát hành",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.CREATE,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.03,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mục đích phát hành",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.UPDATE,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.03,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mục đích phát hành",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.TOGGLE_ACTIVE,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.03,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mục đích phát hành",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.DELETE,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.03,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mục đích phát hành",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.7.EXPORT_EXCEL,VI,VI.7,Danh mục mã mục đích sử dụng và mục đích phát hành,VI.7.04,Export danh sách mục đích phát hành,Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.8.VIEW,VI,VI.8,Danh mục tham số dùng chung,VI.8.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá tham số dùng chung",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.8.CREATE,VI,VI.8,Danh mục tham số dùng chung,VI.8.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá tham số dùng chung",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.8.UPDATE,VI,VI.8,Danh mục tham số dùng chung,VI.8.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá tham số dùng chung",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.8.TOGGLE_ACTIVE,VI,VI.8,Danh mục tham số dùng chung,VI.8.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá tham số dùng chung",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.8.DELETE,VI,VI.8,Danh mục tham số dùng chung,VI.8.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá tham số dùng chung",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.8.IMPORT_EXCEL,VI,VI.8,Danh mục tham số dùng chung,VI.8.02,"Import từ Excel, export danh sách tham số dùng chung",Nhập Excel / Nhập dữ liệu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.8.EXPORT_EXCEL,VI,VI.8,Danh mục tham số dùng chung,VI.8.02,"Import từ Excel, export danh sách tham số dùng chung",Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.9.VIEW,VI,VI.9,Lịch làm việc,VI.9.01,Xem lịch làm việc,Xem / Tra cứu,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.9.CREATE,VI,VI.9,Lịch làm việc,VI.9.02,"Thêm / Sửa / Xoá ngày nghỉ, ngày làm bù",Thêm / Tạo mới,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.9.UPDATE,VI,VI.9,Lịch làm việc,VI.9.02,"Thêm / Sửa / Xoá ngày nghỉ, ngày làm bù",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.9.DELETE,VI,VI.9,Lịch làm việc,VI.9.02,"Thêm / Sửa / Xoá ngày nghỉ, ngày làm bù",Xoá / Gỡ,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.9.UPDATE,VI,VI.9,Lịch làm việc,VI.9.03,Cấu hình giờ làm việc chuẩn,Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.9.UPDATE,VI,VI.9,Lịch làm việc,VI.9.04,Sao chép lịch năm trước,Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.10.VIEW,VI,VI.10,Mẫu cấu trúc dự án,VI.10.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mẫu cấu trúc",Xem / Tra cứu,Quản trị nghiệp vụ.
+PERM.VI.10.CREATE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mẫu cấu trúc",Thêm / Tạo mới,Quản trị nghiệp vụ.
+PERM.VI.10.UPDATE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mẫu cấu trúc",Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.10.TOGGLE_ACTIVE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mẫu cấu trúc",Kích hoạt / Ngừng sử dụng,Quản trị nghiệp vụ.
+PERM.VI.10.DELETE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá mẫu cấu trúc",Xoá / Gỡ,Quản trị nghiệp vụ.
+PERM.VI.10.CREATE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.02,Dựng cây thư mục mẫu,Thêm / Tạo mới,Quản trị nghiệp vụ.
+PERM.VI.10.UPDATE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.03,Gán thuộc tính và quy trình mặc định cho thư mục mẫu,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.10.UPDATE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.04,Gán quyền mặc định cho thư mục mẫu,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.10.VIEW,VI,VI.10,Mẫu cấu trúc dự án,VI.10.05,Xem trước mẫu cấu trúc,Xem / Tra cứu,Quản trị nghiệp vụ.
+PERM.VI.10.TOGGLE_ACTIVE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.06,Kích hoạt / Ngừng sử dụng mẫu,Kích hoạt / Ngừng sử dụng,Quản trị nghiệp vụ.
+PERM.VI.10.UPDATE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.07,Nhân bản mẫu cấu trúc,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.10.IMPORT_EXCEL,VI,VI.10,Mẫu cấu trúc dự án,VI.10.08,Import / Export mẫu cấu trúc,Nhập Excel / Nhập dữ liệu,Quản trị nghiệp vụ.
+PERM.VI.10.EXPORT_EXCEL,VI,VI.10,Mẫu cấu trúc dự án,VI.10.08,Import / Export mẫu cấu trúc,Xuất Excel / Export,Quản trị nghiệp vụ.
+PERM.VI.10.MANAGE,VI,VI.10,Mẫu cấu trúc dự án,VI.10.09,"Quản lý mẫu danh mục hồ sơ theo loại dự án, giai đoạn",Quản lý mục con,Quản trị nghiệp vụ.
+PERM.VI.11.VIEW,VI,VI.11,"Quy tắc sinh mã hồ sơ, tài liệu",VI.11.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc mã",Xem / Tra cứu,Quản trị nghiệp vụ.
+PERM.VI.11.CREATE,VI,VI.11,"Quy tắc sinh mã hồ sơ, tài liệu",VI.11.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc mã",Thêm / Tạo mới,Quản trị nghiệp vụ.
+PERM.VI.11.UPDATE,VI,VI.11,"Quy tắc sinh mã hồ sơ, tài liệu",VI.11.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc mã",Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.11.TOGGLE_ACTIVE,VI,VI.11,"Quy tắc sinh mã hồ sơ, tài liệu",VI.11.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc mã",Kích hoạt / Ngừng sử dụng,Quản trị nghiệp vụ.
+PERM.VI.11.DELETE,VI,VI.11,"Quy tắc sinh mã hồ sơ, tài liệu",VI.11.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc mã",Xoá / Gỡ,Quản trị nghiệp vụ.
+PERM.VI.11.UPDATE,VI,VI.11,"Quy tắc sinh mã hồ sơ, tài liệu",VI.11.02,Sửa / Xoá quy tắc mã,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.11.DELETE,VI,VI.11,"Quy tắc sinh mã hồ sơ, tài liệu",VI.11.02,Sửa / Xoá quy tắc mã,Xoá / Gỡ,Quản trị nghiệp vụ.
+PERM.VI.11.UPDATE,VI,VI.11,"Quy tắc sinh mã hồ sơ, tài liệu",VI.11.03,Gán quy tắc mã cho loại hồ sơ / dự án,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.12.VIEW,VI,VI.12,Quy tắc đặt tên tệp,VI.12.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc tên tệp",Xem / Tra cứu,Quản trị nghiệp vụ.
+PERM.VI.12.CREATE,VI,VI.12,Quy tắc đặt tên tệp,VI.12.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc tên tệp",Thêm / Tạo mới,Quản trị nghiệp vụ.
+PERM.VI.12.UPDATE,VI,VI.12,Quy tắc đặt tên tệp,VI.12.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc tên tệp",Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.12.TOGGLE_ACTIVE,VI,VI.12,Quy tắc đặt tên tệp,VI.12.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc tên tệp",Kích hoạt / Ngừng sử dụng,Quản trị nghiệp vụ.
+PERM.VI.12.DELETE,VI,VI.12,Quy tắc đặt tên tệp,VI.12.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy tắc tên tệp",Xoá / Gỡ,Quản trị nghiệp vụ.
+PERM.VI.12.TEST,VI,VI.12,Quy tắc đặt tên tệp,VI.12.02,Thử quy tắc với tên tệp mẫu,Chạy thử,Quản trị nghiệp vụ.
+PERM.VI.12.UPDATE,VI,VI.12,Quy tắc đặt tên tệp,VI.12.03,Sửa / Xoá / Gán quy tắc tên tệp,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.12.DELETE,VI,VI.12,Quy tắc đặt tên tệp,VI.12.03,Sửa / Xoá / Gán quy tắc tên tệp,Xoá / Gỡ,Quản trị nghiệp vụ.
+PERM.VI.13.VIEW,VI,VI.13,Mẫu dấu phát hành,VI.13.01,Tra cứu danh sách mẫu dấu,Xem / Tra cứu,Quản trị nghiệp vụ.
+PERM.VI.13.CREATE,VI,VI.13,Mẫu dấu phát hành,VI.13.02,Thêm mới / Sửa mẫu dấu,Thêm / Tạo mới,Quản trị nghiệp vụ.
+PERM.VI.13.UPDATE,VI,VI.13,Mẫu dấu phát hành,VI.13.02,Thêm mới / Sửa mẫu dấu,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.13.VIEW,VI,VI.13,Mẫu dấu phát hành,VI.13.03,Xem thử mẫu dấu,Xem / Tra cứu,Quản trị nghiệp vụ.
+PERM.VI.13.UPDATE,VI,VI.13,Mẫu dấu phát hành,VI.13.04,Gán mẫu dấu / Ngừng sử dụng / Xoá mẫu dấu,Sửa / Cập nhật / Cấu hình,Quản trị nghiệp vụ.
+PERM.VI.13.TOGGLE_ACTIVE,VI,VI.13,Mẫu dấu phát hành,VI.13.04,Gán mẫu dấu / Ngừng sử dụng / Xoá mẫu dấu,Kích hoạt / Ngừng sử dụng,Quản trị nghiệp vụ.
+PERM.VI.13.DELETE,VI,VI.13,Mẫu dấu phát hành,VI.13.04,Gán mẫu dấu / Ngừng sử dụng / Xoá mẫu dấu,Xoá / Gỡ,Quản trị nghiệp vụ.
+PERM.VI.14.VIEW,VI,VI.14,Cơ cấu tổ chức,VI.14.01,Xem cây cơ cấu tổ chức,Xem / Tra cứu,"Quản trị hệ thống, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.14.CREATE,VI,VI.14,Cơ cấu tổ chức,VI.14.02,Thêm mới đơn vị,Thêm / Tạo mới,"Quản trị hệ thống, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.14.UPDATE,VI,VI.14,Cơ cấu tổ chức,VI.14.03,Sửa / Di chuyển đơn vị,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.14.TOGGLE_ACTIVE,VI,VI.14,Cơ cấu tổ chức,VI.14.04,Ngừng sử dụng / Xoá đơn vị,Kích hoạt / Ngừng sử dụng,"Quản trị hệ thống, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.14.DELETE,VI,VI.14,Cơ cấu tổ chức,VI.14.04,Ngừng sử dụng / Xoá đơn vị,Xoá / Gỡ,"Quản trị hệ thống, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.14.IMPORT_EXCEL,VI,VI.14,Cơ cấu tổ chức,VI.14.05,Import / Export cơ cấu tổ chức,Nhập Excel / Nhập dữ liệu,"Quản trị hệ thống, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.14.EXPORT_EXCEL,VI,VI.14,Cơ cấu tổ chức,VI.14.05,Import / Export cơ cấu tổ chức,Xuất Excel / Export,"Quản trị hệ thống, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.15.VIEW,VI,VI.15,Danh mục định dạng tệp,VI.15.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá định dạng tệp",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.15.CREATE,VI,VI.15,Danh mục định dạng tệp,VI.15.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá định dạng tệp",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.15.UPDATE,VI,VI.15,Danh mục định dạng tệp,VI.15.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá định dạng tệp",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.15.TOGGLE_ACTIVE,VI,VI.15,Danh mục định dạng tệp,VI.15.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá định dạng tệp",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.15.DELETE,VI,VI.15,Danh mục định dạng tệp,VI.15.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá định dạng tệp",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.15.IMPORT_EXCEL,VI,VI.15,Danh mục định dạng tệp,VI.15.02,"Import từ Excel, export danh sách định dạng tệp",Nhập Excel / Nhập dữ liệu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.15.EXPORT_EXCEL,VI,VI.15,Danh mục định dạng tệp,VI.15.02,"Import từ Excel, export danh sách định dạng tệp",Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.16.VIEW,VI,VI.16,Danh mục trường thông tin mô tả,VI.16.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá trường thông tin mô tả",Xem / Tra cứu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.16.CREATE,VI,VI.16,Danh mục trường thông tin mô tả,VI.16.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá trường thông tin mô tả",Thêm / Tạo mới,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.16.UPDATE,VI,VI.16,Danh mục trường thông tin mô tả,VI.16.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá trường thông tin mô tả",Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.16.TOGGLE_ACTIVE,VI,VI.16,Danh mục trường thông tin mô tả,VI.16.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá trường thông tin mô tả",Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.16.DELETE,VI,VI.16,Danh mục trường thông tin mô tả,VI.16.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá trường thông tin mô tả",Xoá / Gỡ,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.16.IMPORT_EXCEL,VI,VI.16,Danh mục trường thông tin mô tả,VI.16.02,"Import từ Excel, export danh sách trường thông tin mô tả",Nhập Excel / Nhập dữ liệu,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.16.EXPORT_EXCEL,VI,VI.16,Danh mục trường thông tin mô tả,VI.16.02,"Import từ Excel, export danh sách trường thông tin mô tả",Xuất Excel / Export,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.16.UPDATE,VI,VI.16,Danh mục trường thông tin mô tả,VI.16.03,Đổi kiểu dữ liệu trường đã có dữ liệu,Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Thành viên dự án (theo quyền được cấp), Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.17.VIEW,VI,VI.17,Hiển thị trạng thái hồ sơ,VI.17.01,Tra cứu danh sách trạng thái hồ sơ,Xem / Tra cứu,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.17.UPDATE,VI,VI.17,Hiển thị trạng thái hồ sơ,VI.17.02,Sửa tên hiển thị và màu trạng thái,Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.19.VIEW,VI,VI.19,Danh mục mã kết quả kiểm tra,VI.19.01,Tra cứu mã kết quả kiểm tra,Xem / Tra cứu,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.19.CREATE,VI,VI.19,Danh mục mã kết quả kiểm tra,VI.19.02,Thêm mới / Sửa mã kết quả kiểm tra,Thêm / Tạo mới,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.19.UPDATE,VI,VI.19,Danh mục mã kết quả kiểm tra,VI.19.02,Thêm mới / Sửa mã kết quả kiểm tra,Sửa / Cập nhật / Cấu hình,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.19.TOGGLE_ACTIVE,VI,VI.19,Danh mục mã kết quả kiểm tra,VI.19.03,Ngừng sử dụng / Xoá mã kết quả kiểm tra,Kích hoạt / Ngừng sử dụng,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VI.19.DELETE,VI,VI.19,Danh mục mã kết quả kiểm tra,VI.19.03,Ngừng sử dụng / Xoá mã kết quả kiểm tra,Xoá / Gỡ,"Quản trị nghiệp vụ, Người dùng nghiệp vụ (chỉ xem)."
+PERM.VII.1.VIEW,VII,VII.1,Tài khoản người dùng,VII.1.01,Tra cứu danh sách tài khoản,Xem / Tra cứu,Quản trị hệ thống.
+PERM.VII.1.VIEW,VII,VII.1,Tài khoản người dùng,VII.1.02,Xem chi tiết tài khoản,Xem / Tra cứu,Quản trị hệ thống.
+PERM.VII.1.CREATE,VII,VII.1,Tài khoản người dùng,VII.1.03,Thêm tài khoản nội bộ (ngoài AD),Thêm / Tạo mới,Quản trị hệ thống.
+PERM.VII.1.CREATE,VII,VII.1,Tài khoản người dùng,VII.1.04,Thêm tài khoản từ AD,Thêm / Tạo mới,Quản trị hệ thống.
+PERM.VII.1.UPDATE,VII,VII.1,Tài khoản người dùng,VII.1.05,Cập nhật tài khoản,Sửa / Cập nhật / Cấu hình,Quản trị hệ thống.
+PERM.VII.1.TOGGLE_ACCOUNT,VII,VII.1,Tài khoản người dùng,VII.1.06,Kích hoạt / Vô hiệu hoá tài khoản,Kích hoạt / Vô hiệu hoá tài khoản,Quản trị hệ thống.
+PERM.VII.1.RESET_PWD,VII,VII.1,Tài khoản người dùng,VII.1.07,Đặt lại mật khẩu / Mở khoá tài khoản,Đặt lại mật khẩu / Mở khoá,Quản trị hệ thống.
+PERM.VII.1.IMPORT_EXCEL,VII,VII.1,Tài khoản người dùng,VII.1.08,Import / Export tài khoản,Nhập Excel / Nhập dữ liệu,Quản trị hệ thống.
+PERM.VII.1.EXPORT_EXCEL,VII,VII.1,Tài khoản người dùng,VII.1.08,Import / Export tài khoản,Xuất Excel / Export,Quản trị hệ thống.
+PERM.VII.2.VIEW,VII,VII.2,Nhóm người dùng,VII.2.01,Tra cứu danh sách nhóm,Xem / Tra cứu,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.2.CREATE,VII,VII.2,Nhóm người dùng,VII.2.02,Thêm mới / Sửa nhóm,Thêm / Tạo mới,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.2.UPDATE,VII,VII.2,Nhóm người dùng,VII.2.02,Thêm mới / Sửa nhóm,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.2.TOGGLE_ACTIVE,VII,VII.2,Nhóm người dùng,VII.2.03,Xoá / Ngừng sử dụng nhóm,Kích hoạt / Ngừng sử dụng,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.2.DELETE,VII,VII.2,Nhóm người dùng,VII.2.03,Xoá / Ngừng sử dụng nhóm,Xoá / Gỡ,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.2.CREATE,VII,VII.2,Nhóm người dùng,VII.2.04,Thêm / Gỡ thành viên nhóm,Thêm / Tạo mới,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.2.DELETE,VII,VII.2,Nhóm người dùng,VII.2.04,Thêm / Gỡ thành viên nhóm,Xoá / Gỡ,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.2.IMPORT_EXCEL,VII,VII.2,Nhóm người dùng,VII.2.05,Import / Export thành viên nhóm,Nhập Excel / Nhập dữ liệu,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.2.EXPORT_EXCEL,VII,VII.2,Nhóm người dùng,VII.2.05,Import / Export thành viên nhóm,Xuất Excel / Export,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.3.VIEW,VII,VII.3,Vai trò và phân quyền,VII.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá vai trò",Xem / Tra cứu,Quản trị hệ thống.
+PERM.VII.3.CREATE,VII,VII.3,Vai trò và phân quyền,VII.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá vai trò",Thêm / Tạo mới,Quản trị hệ thống.
+PERM.VII.3.UPDATE,VII,VII.3,Vai trò và phân quyền,VII.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá vai trò",Sửa / Cập nhật / Cấu hình,Quản trị hệ thống.
+PERM.VII.3.TOGGLE_ACTIVE,VII,VII.3,Vai trò và phân quyền,VII.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá vai trò",Kích hoạt / Ngừng sử dụng,Quản trị hệ thống.
+PERM.VII.3.DELETE,VII,VII.3,Vai trò và phân quyền,VII.3.01,"Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá vai trò",Xoá / Gỡ,Quản trị hệ thống.
+PERM.VII.3.EDIT_MATRIX,VII,VII.3,Vai trò và phân quyền,VII.3.02,Sửa ma trận quyền của vai trò,Sửa ma trận quyền,Quản trị hệ thống.
+PERM.VII.3.UPDATE,VII,VII.3,Vai trò và phân quyền,VII.3.02,Sửa ma trận quyền của vai trò,Sửa / Cập nhật / Cấu hình,Quản trị hệ thống.
+PERM.VII.3.UPDATE,VII,VII.3,Vai trò và phân quyền,VII.3.03,Nhân bản / Xoá vai trò,Sửa / Cập nhật / Cấu hình,Quản trị hệ thống.
+PERM.VII.3.DELETE,VII,VII.3,Vai trò và phân quyền,VII.3.03,Nhân bản / Xoá vai trò,Xoá / Gỡ,Quản trị hệ thống.
+PERM.VII.3.ASSIGN_ROLE,VII,VII.3,Vai trò và phân quyền,VII.3.04,Gán vai trò và phạm vi dữ liệu cho người dùng,Gán vai trò / phạm vi,Quản trị hệ thống.
+PERM.VII.3.REVOKE_ROLE,VII,VII.3,Vai trò và phân quyền,VII.3.05,Thu hồi vai trò / phạm vi dữ liệu,Thu hồi vai trò / phạm vi,Quản trị hệ thống.
+PERM.VII.3.VIEW,VII,VII.3,Vai trò và phân quyền,VII.3.06,Xem quyền hiệu lực và Export ma trận phân quyền,Xem / Tra cứu,Quản trị hệ thống.
+PERM.VII.3.EXPORT_EXCEL,VII,VII.3,Vai trò và phân quyền,VII.3.06,Xem quyền hiệu lực và Export ma trận phân quyền,Xuất Excel / Export,Quản trị hệ thống.
+PERM.VII.4.VIEW,VII,VII.4,Nhật ký,VII.4.01,Tra cứu nhật ký thao tác,Xem / Tra cứu,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.4.VIEW,VII,VII.4,Nhật ký,VII.4.02,Xem chi tiết nhật ký thao tác,Xem / Tra cứu,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.4.EXPORT_EXCEL,VII,VII.4,Nhật ký,VII.4.03,Export nhật ký thao tác,Xuất Excel / Export,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.4.VIEW,VII,VII.4,Nhật ký,VII.4.04,Tra cứu và Export nhật ký truy cập,Xem / Tra cứu,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.4.EXPORT_EXCEL,VII,VII.4,Nhật ký,VII.4.04,Tra cứu và Export nhật ký truy cập,Xuất Excel / Export,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.4.VIEW,VII,VII.4,Nhật ký,VII.4.05,Tra cứu nhật ký hệ thống và tác vụ nền,Xem / Tra cứu,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.4.RETRY,VII,VII.4,Nhật ký,VII.4.06,Chạy lại tác vụ nền bị lỗi,Chạy lại tác vụ,"Quản trị hệ thống, Quản lý dự án."
+PERM.VII.5.VIEW,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.01,Tra cứu danh sách tham số hệ thống,Xem / Tra cứu,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.02,Cấu hình tham số đăng nhập và phiên làm việc,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.03,Cấu hình tham số xác thực OTP,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.04,Cấu hình chính sách mật khẩu tài khoản ngoài AD,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.DOWNLOAD,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.05,Cấu hình tham số tệp và tải xuống,Tải tệp xuống,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.05,Cấu hình tham số tệp và tải xuống,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.06,Cấu hình tham số hiển thị,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.07,Cấu hình tham số quy trình và hạn xử lý,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.08,Cấu hình tham số phát hành,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.09,Cấu hình tham số thông báo,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.10,Cấu hình tham số tích hợp,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.11,Cấu hình tham số chia sẻ đối tác,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.12,Cấu hình tham số tìm kiếm và chỉ mục,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.13,"Cấu hình tham số lưu trữ, nhật ký và sao lưu",Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.RESET_DEFAULT,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.14,Khôi phục giá trị mặc định của tham số,Khôi phục mặc định,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.VIEW,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.15,Xem lịch sử thay đổi tham số,Xem / Tra cứu,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.VIEW,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.16,Tra cứu mẫu thông báo email,Xem / Tra cứu,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.17,Sửa mẫu thông báo email,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.TEST,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.18,Gửi thử / Bật tắt mẫu thông báo,Chạy thử,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.VIEW,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.19,Tra cứu phiên đăng nhập / Buộc kết thúc phiên,Xem / Tra cứu,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.5.UPDATE,VII,VII.5,"Tham số, mẫu thông báo, phiên đăng nhập",VII.5.20,Cấu hình quy tắc gửi thông báo theo sự kiện,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.VIEW,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.01,Tra cứu danh mục quyền chức năng,Xem / Tra cứu,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.VIEW,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.02,Tra cứu danh sách vai trò dự án,Xem / Tra cứu,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.CREATE,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.03,Thêm mới / Sửa vai trò dự án,Thêm / Tạo mới,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.UPDATE,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.03,Thêm mới / Sửa vai trò dự án,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.UPDATE,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.04,Cấu hình quyền chức năng của vai trò dự án,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.TOGGLE_ACTIVE,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.05,Ngừng sử dụng / Xoá vai trò dự án,Kích hoạt / Ngừng sử dụng,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.DELETE,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.05,Ngừng sử dụng / Xoá vai trò dự án,Xoá / Gỡ,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.VIEW,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.06,Tra cứu mức quyền thư mục,Xem / Tra cứu,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.UPDATE,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.07,Cấu hình hành động của mức quyền thư mục,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VII.8.UPDATE,VII,VII.8,Vai trò dự án và mức quyền thư mục,VII.8.08,Cấu hình chính sách phân quyền,Sửa / Cập nhật / Cấu hình,"Quản trị hệ thống, Quản lý dự án (chỉ xem), Quản trị nghiệp vụ (chỉ xem)."
+PERM.VIII.1.SELF,VIII,VIII.1,Đăng nhập và phiên làm việc,VIII.1.01,Đăng nhập bằng tài khoản AD,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Người dùng tài khoản ngoài AD (đối tác), Mọi người dùng, Người dùng tài khoản AD."
+PERM.VIII.1.SELF,VIII,VIII.1,Đăng nhập và phiên làm việc,VIII.1.02,Đăng nhập bằng tài khoản ngoài AD và xác thực OTP,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Người dùng tài khoản ngoài AD (đối tác), Mọi người dùng, Người dùng tài khoản AD."
+PERM.VIII.1.SELF,VIII,VIII.1,Đăng nhập và phiên làm việc,VIII.1.03,Đăng xuất,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Người dùng tài khoản ngoài AD (đối tác), Mọi người dùng, Người dùng tài khoản AD."
+PERM.VIII.1.SELF,VIII,VIII.1,Đăng nhập và phiên làm việc,VIII.1.04,Duy trì phiên và tự động đăng xuất,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Người dùng tài khoản ngoài AD (đối tác), Mọi người dùng, Người dùng tài khoản AD."
+PERM.VIII.1.SELF,VIII,VIII.1,Đăng nhập và phiên làm việc,VIII.1.05,Đổi mật khẩu,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Người dùng tài khoản ngoài AD (đối tác), Mọi người dùng, Người dùng tài khoản AD."
+PERM.VIII.1.SELF,VIII,VIII.1,Đăng nhập và phiên làm việc,VIII.1.06,Quên mật khẩu và đặt lại qua liên kết,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Người dùng tài khoản ngoài AD (đối tác), Mọi người dùng, Người dùng tài khoản AD."
+PERM.VIII.2.VIEW,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.01,Xem và sửa thông tin cá nhân,Xem / Tra cứu,"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.UPDATE,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.01,Xem và sửa thông tin cá nhân,Sửa / Cập nhật / Cấu hình,"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.SELF,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.02,Chọn ngôn ngữ giao diện,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.UPDATE,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.03,Cấu hình kênh nhận thông báo,Sửa / Cập nhật / Cấu hình,"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.VIEW,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.04,Xem danh sách thông báo,Xem / Tra cứu,"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.DELETE,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.05,Mở thông báo / Đánh dấu đã đọc / Xoá thông báo,Xoá / Gỡ,"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.SELF,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.06,Đăng ký theo dõi dự án / thư mục / bộ hồ sơ,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.VIEW,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.07,Tra cứu / Huỷ theo dõi,Xem / Tra cứu,"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.SELF,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.08,Yêu thích và truy cập gần đây,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.VIEW,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.09,Xem hướng dẫn sử dụng,Xem / Tra cứu,"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.VIII.2.SELF,VIII,VIII.2,Thông tin cá nhân và thông báo,VIII.2.10,Gửi yêu cầu hỗ trợ,Tự phục vụ (mặc định mọi người dùng đã đăng nhập),"Mọi người dùng, Thành viên dự án (theo quyền được cấp)."
+PERM.IX.4.UPDATE,IX,IX.4,"Tích hợp dịch vụ chuyển đổi, hiển thị mô hình",IX.4.01,Cấu hình kết nối dịch vụ chuyển đổi,Sửa / Cập nhật / Cấu hình,Quản trị hệ thống.
+PERM.IX.4.INTEGRATE,IX,IX.4,"Tích hợp dịch vụ chuyển đổi, hiển thị mô hình",IX.4.02,Gửi tệp chuyển đổi và nhận kết quả,Gửi / Nhận qua dịch vụ ngoài,Quản trị hệ thống.
+PERM.IX.4.VIEW,IX,IX.4,"Tích hợp dịch vụ chuyển đổi, hiển thị mô hình",IX.4.03,Tra cứu tệp lỗi chuyển đổi và chuyển đổi lại,Xem / Tra cứu,Quản trị hệ thống.
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.01,Kiểm soát truy cập dữ liệu,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.02,Ghi nhật ký thao tác,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.03,Lưu trữ tệp và quét mã độc,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.04,Sinh mã định danh và số phiên bản,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.05,Bộ máy xử lý quy trình,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.06,"Tính hạn, nhắc hạn, cảnh báo quá hạn","Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.07,Dịch vụ thông báo,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.08,Tác vụ hẹn giờ và tác vụ nền,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.09,Đóng dấu PDF,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.10,Đánh chỉ mục tìm kiếm,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.11,Sao lưu và khôi phục dữ liệu,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."
+PERM.X.1.SYSTEM,X,X.1,Dịch vụ nền tảng hệ thống,X.1.12,Đa ngôn ngữ và đa thiết bị,"Dịch vụ tự động (hệ thống, không phân quyền người dùng)","Hệ thống (xử lý tự động), Quản trị hệ thống."

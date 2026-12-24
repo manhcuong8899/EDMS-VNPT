@@ -1,0 +1,14 @@
+import {chromium} from 'playwright-core';
+const b=await chromium.launch({executablePath:process.env.CH,args:['--no-sandbox','--allow-file-access-from-files']});
+const p=await b.newPage({viewport:{width:1200,height:620}});const loi=[];p.on('console',m=>['error','warning'].includes(m.type())&&loi.push(m.text().slice(0,300)));p.on('pageerror',e=>loi.push('PAGE '+e.message.slice(0,300)));
+await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(1200);
+const xem=async t=>{await p.waitForTimeout(700);console.log(t,'| tong',await p.evaluate(()=>window.tong),'| goi',JSON.stringify(await p.evaluate(()=>window.goi.at(-1))))};
+await xem('ban dau');
+const o=p.locator('.ag-floating-filter-body input');
+await o.nth(1).fill('ban ve ket cau');await xem('ten khong dau');
+await p.locator('[data-testid=tt], .ant-select').first().click();await p.waitForTimeout(300);
+await p.locator('.ant-select-item-option').filter({hasText:'Đã duyệt'}).click();await xem('+ trang thai');
+await p.keyboard.press('Escape');
+await p.locator('.ag-header-cell-text',{hasText:'Mã hồ sơ'}).click();await p.locator('.ag-header-cell-text',{hasText:'Mã hồ sơ'}).click();await xem('+ sap xep');
+await p.screenshot({path:'luoi.png'});
+console.log('loi',loi);await b.close();

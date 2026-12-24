@@ -1,0 +1,28 @@
+# Makefile.local — EDMS ĐỢT 1 (staging S2)
+# Khai báo cục bộ cho tự kiểm thiết kế CSDL: nạp schema.sql + V2 vào CSDL tạm.
+# Dùng bởi `make check-design` / MIGRATE_TEST_CMD. Không chứa bí mật.
+# -----------------------------------------------------------------------------
+# Biến cấu hình (ghi đè khi gọi: make -f Makefile.local kiem-migration PGPORT=5432)
+PSQL          ?= psql
+PG_SUPERUSER  ?= postgres
+PGHOST        ?= localhost
+PGPORT        ?= 55432
+TEST_DB       ?= edms_migrate_test
+SCHEMA_SQL    ?= csdl/schema.sql
+SEED_SQL      ?= csdl/V2__du_lieu_nen.sql
+
+# Lệnh tự kiểm migration: tạo CSDL tạm, nạp schema.sql rồi V2, dừng khi gặp lỗi.
+# `./sdlc task test` và cổng thiết kế đọc biến này.
+MIGRATE_TEST_CMD ?= $(PSQL) -h $(PGHOST) -p $(PGPORT) -U $(PG_SUPERUSER) -d $(TEST_DB) \
+	-v ON_ERROR_STOP=1 -f $(SCHEMA_SQL) -f $(SEED_SQL)
+
+.PHONY: kiem-migration
+kiem-migration: ## Tạo CSDL tạm, nạp schema.sql + V2, kiểm đếm cơ bản
+	createdb -h $(PGHOST) -p $(PGPORT) -U $(PG_SUPERUSER) $(TEST_DB)
+	$(MIGRATE_TEST_CMD)
+	$(PSQL) -h $(PGHOST) -p $(PGPORT) -U $(PG_SUPERUSER) -d $(TEST_DB) \
+	  -c "select 'quyen' t,count(*) from quyen union all select 'vai_tro',count(*) from vai_tro;"
+	dropdb -h $(PGHOST) -p $(PGPORT) -U $(PG_SUPERUSER) $(TEST_DB)
+
+# Ghi chú: môi trường không có server sẵn thì dùng cụm tạm (initdb + pg_ctl) bằng
+# tài khoản không phải root; PostgreSQL 17 cho bản phát hành (kiểm trên 16 đạt).

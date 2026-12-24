@@ -1,0 +1,2407 @@
+openapi: 3.1.0
+# =====================================================================
+# EDMS — ĐỢT 1 — Đặc tả REST (OpenAPI 3.1)
+# Tài liệu thiết kế gắn kèm: SD-04-Tich-hop.md (nguyên tắc API, hợp đồng DataGrid,
+#   whitelist cột/toán tử, điểm tích hợp đợt 2/3). Gắn SD-01/02/03 + csdl/schema.sql.
+# Chuẩn: OpenAPI 3.1; lỗi theo RFC 9457 (application/problem+json);
+#   xác thực/phiên theo OWASP ASVS; phân quyền 2 lớp qua PDP (SD-02 §2).
+# Ghi chú phân quyền: mỗi thao tác ghi `x-perm` = mã PERM.* yêu cầu (BA-04).
+#   Thao tác danh sách/tìm/tải còn bị AND thêm DataScopeFilter của PDP ở máy chủ
+#   (SD-02 §2.3/2.4) — client KHÔNG gửi/sửa được mảnh phạm vi (BR-06/07/19).
+# Phạm vi: đợt 1. Điểm tích hợp đợt 2/3 (AD, Exchange, E-LIB, bộ chuyển đổi, ký số)
+#   chỉ nêu ở SD-04, KHÔNG đặc tả hiện thực tại đây.
+# =====================================================================
+info:
+  title: EDMS — API Đợt 1 (Lõi nền tảng + nghiệp vụ hồ sơ)
+  version: "1.0.0-draft"
+  description: >
+    REST API cho EDMS đợt 1. Mọi đường ra dữ liệu áp kiểm quyền 2 lớp ở máy chủ
+    (UC-SEC-01). Lưới dữ liệu dùng hợp đồng chung `YeuCauLuoi`/`KetQuaLuoi`
+    (UC-GRID-01). Realtime bình luận/thông báo qua SSE (`text/event-stream`).
+  contact:
+    name: Nhóm thiết kế EDMS
+  license:
+    name: Nội bộ
+
+servers:
+  - url: https://{host}/api/v1
+    description: Phiên bản API đặt ở đường dẫn (/api/v1). Thay đổi phá vỡ → /api/v2.
+    variables:
+      host:
+        default: edms.example.local
+
+tags:
+  - name: Xác thực & phiên
+    description: Đăng nhập nội bộ, OTP đối tác, phiên/CSRF, đổi mật khẩu (taikhoan).
+  - name: Người dùng
+    description: Vòng đời tài khoản (VII.1).
+  - name: Nhóm người dùng
+    description: Nhóm và thành viên (VII.2).
+  - name: Vai trò & quyền
+    description: Vai trò, ma trận quyền (Lớp 1), registry quyền (VII.3/VII.8).
+  - name: Gán vai trò (phạm vi)
+    description: Gán/thu vai trò theo phạm vi dữ liệu (Lớp 2) (VII.3).
+  - name: Tổ chức
+    description: Cây đơn vị, loại cấp, chức danh, membership (VI.14).
+  - name: Tham số hệ thống
+    description: Tham số, phiên đăng nhập (VII.5).
+  - name: Nhật ký
+    description: Nhật ký thao tác/truy cập, kiểm toàn vẹn, hàng đợi (VII.4).
+  - name: Dự án
+    description: Dự án, thành viên dự án (I.1/I.2/VI.1).
+  - name: Thư mục
+    description: Cây thư mục, phân quyền thư mục (I.3/I.4).
+  - name: Bộ hồ sơ
+    description: Bộ hồ sơ (I.5).
+  - name: Tài liệu
+    description: Tài liệu, phiên bản, check-out/in (I.6/I.7).
+  - name: Tệp
+    description: Tải lên theo phần, URL ký tải xuống (qua File Storage Gateway).
+  - name: Quy trình (trình/duyệt/phát hành)
+    description: Trình, việc của tôi, duyệt, phát hành (II/III).
+  - name: Bình luận & ý kiến
+    description: Bình luận tức thời, ý kiến thẩm định, SSE (II.4/II.6).
+  - name: Định nghĩa quy trình
+    description: Định nghĩa quy trình động có phiên bản (IV).
+
+# ---------------------------------------------------------------------
+# Bảo mật: cookie phiên __Host- (ASVS). Ghi mọi thao tác, CSRF cho ghi.
+# ---------------------------------------------------------------------
+security:
+  - cookiePhien: []
+
+paths:
+
+  # ============================= XÁC THỰC =============================
+  /auth/dang-nhap:
+    post:
+      tags: [Xác thực & phiên]
+      summary: Đăng nhập nội bộ (tài khoản ngoài AD)
+      description: >
+        Bước 1 đăng nhập. Kiểm Argon2id, làm chậm theo tài khoản+IP. Sau khi mật khẩu đúng,
+        máy chủ áp CHÍNH SÁCH 2FA (ADR-009 F-03): nếu tài khoản có vai trò buộc 2FA
+        (`vai_tro.bat_buoc_2yt`) HOẶC đăng nhập qua RP-01/Internet (tham số `2yt.bat_buoc_*`):
+        chưa ghi danh → `trangThai=GHI_DANH_2YT`; đã ghi danh → `trangThai=CAN_2YT` kèm
+        `thachThuc` (ngắn hạn, gắn phiên) để gọi `/xac-thuc/2yt/xac-minh` (CHƯA mở phiên).
+        Tài khoản DOI_TAC → `canOTP=true` (OTP email). Chỉ tài khoản NOI_BO không thuộc diện
+        buộc 2FA và đăng nhập từ mạng nội bộ mới mở phiên ngay. Đổi mã phiên khi mở phiên;
+        đặt cookie __Host-. (VIII.1.02)
+      x-perm: PERM.VIII.1.SELF
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/YeuCauDangNhap' }
+      responses:
+        '200':
+          description: Đăng nhập thành công hoặc cần OTP
+          headers:
+            Set-Cookie:
+              description: "__Host-edms_session=...; HttpOnly; Secure; SameSite=Lax (chỉ khi mở phiên)"
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KetQuaDangNhap' }
+        '401': { $ref: '#/components/responses/Loi401' }
+        '429': { $ref: '#/components/responses/Loi429' }
+
+  /auth/otp/yeu-cau:
+    post:
+      tags: [Xác thực & phiên]
+      summary: Yêu cầu gửi OTP cho tài khoản đối tác
+      description: Sinh OTP CSPRNG, lưu HMAC, hạn ≤10', một lần, ≤5 lần thử (BR-13).
+      x-perm: PERM.VIII.1.SELF
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenDangNhap]
+              properties:
+                tenDangNhap: { type: string }
+      responses:
+        '202': { description: Đã phát sinh OTP (gửi qua kênh cấu hình) }
+        '429': { $ref: '#/components/responses/Loi429' }
+
+  /auth/otp/xac-thuc:
+    post:
+      tags: [Xác thực & phiên]
+      summary: Xác thực OTP và mở phiên
+      x-perm: PERM.VIII.1.SELF
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenDangNhap, code]
+              properties:
+                tenDangNhap: { type: string }
+                code: { type: string }
+      responses:
+        '200':
+          description: OTP hợp lệ → mở phiên
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KetQuaDangNhap' }
+        '401': { $ref: '#/components/responses/Loi401' }
+        '429': { $ref: '#/components/responses/Loi429' }
+
+  /xac-thuc/2yt/xac-minh:
+    post:
+      tags: [Xác thực & phiên]
+      summary: Bước 2 đăng nhập — xác minh yếu tố thứ hai và mở phiên (ADR-009 F-03)
+      description: >
+        Nhận `thachThuc` từ bước 1 (gắn phiên, ngắn hạn) + bằng chứng yếu tố thứ hai:
+        mã TOTP, khẳng định WebAuthn/passkey, hoặc mã khôi phục một lần. Máy chủ xác minh
+        (TOTP so với `yeu_to_totp.bi_mat_ma_hoa`; passkey so `khoa_passkey`; mã khôi phục
+        `ma_khoi_phuc_2yt` dùng-một-lần) rồi mới MoPhien, đổi mã phiên, đặt cookie __Host-.
+      x-perm: PERM.VIII.1.SELF
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [thachThuc, phuongThuc]
+              properties:
+                thachThuc: { type: string }
+                phuongThuc: { type: string, enum: [TOTP, PASSKEY, RECOVERY] }
+                code: { type: string, description: "Mã TOTP (6 chữ số) hoặc mã khôi phục" }
+                passkey: { type: object, description: "Khẳng định WebAuthn (clientDataJSON, authenticatorData, signature…)" }
+      responses:
+        '200':
+          description: 2FA hợp lệ → mở phiên
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KetQuaDangNhap' }
+        '401': { $ref: '#/components/responses/Loi401' }
+        '429': { $ref: '#/components/responses/Loi429' }
+
+  /xac-thuc/2yt/ghi-danh:
+    post:
+      tags: [Xác thực & phiên]
+      summary: Bắt đầu ghi danh yếu tố thứ hai (TOTP/passkey) (ADR-009 F-03)
+      description: >
+        TOTP → trả `otpauthUri`/bí mật MỘT LẦN để hiển thị QR (bí mật lưu CSDL dạng mã hoá,
+        chưa kích hoạt). Passkey → trả tuỳ chọn tạo thông tin xác thực WebAuthn. Kích hoạt ở
+        `/xac-thuc/2yt/ghi-danh/xac-nhan`. Dùng được cả trong luồng GHI_DANH_2YT (buộc ghi danh
+        trước khi hoàn tất đăng nhập) lẫn tự phục vụ sau khi đã vào.
+      x-perm: PERM.VIII.1.SELF
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phuongThuc]
+              properties:
+                phuongThuc: { type: string, enum: [TOTP, PASSKEY] }
+                nhan: { type: string, description: "Nhãn thiết bị" }
+                thachThuc: { type: string, description: "Bắt buộc khi ghi danh trong luồng GHI_DANH_2YT (chưa có phiên)" }
+      responses:
+        '200':
+          description: Dữ liệu ghi danh (hiển thị QR/tạo passkey)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  yeuToId: { type: integer, format: int64 }
+                  otpauthUri: { type: string, description: "Chỉ TOTP — hiển thị một lần, không lưu lại phía client" }
+                  webauthnOptions: { type: object, description: "Chỉ passkey" }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /xac-thuc/2yt/ghi-danh/xac-nhan:
+    post:
+      tags: [Xác thực & phiên]
+      summary: Xác nhận & kích hoạt yếu tố thứ hai vừa ghi danh
+      description: >
+        TOTP → gửi mã đầu tiên; passkey → gửi khẳng định tạo. Hợp lệ → đặt `da_kich_hoat=true`
+        và trả tập mã khôi phục một lần (hiển thị một lần). Nếu đang trong luồng GHI_DANH_2YT,
+        kích hoạt xong máy chủ mở phiên luôn.
+      x-perm: PERM.VIII.1.SELF
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [yeuToId]
+              properties:
+                yeuToId: { type: integer, format: int64 }
+                code: { type: string }
+                passkey: { type: object }
+                thachThuc: { type: string }
+      responses:
+        '200':
+          description: Đã kích hoạt; trả mã khôi phục (một lần)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  maKhoiPhuc: { type: array, items: { type: string } }
+        '401': { $ref: '#/components/responses/Loi401' }
+
+  /xac-thuc/2yt:
+    get:
+      tags: [Xác thực & phiên]
+      summary: Liệt kê yếu tố thứ hai đã ghi danh của chính mình
+      x-perm: PERM.VIII.1.SELF
+      responses:
+        '200':
+          description: Danh sách yếu tố (không chứa bí mật)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer, format: int64 }
+                    loai: { type: string, enum: [TOTP, PASSKEY] }
+                    nhan: { type: string }
+                    daKichHoat: { type: boolean }
+                    ghiDanhLuc: { type: string, format: date-time }
+
+  /xac-thuc/2yt/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    delete:
+      tags: [Xác thực & phiên]
+      summary: Thu hồi một yếu tố thứ hai của chính mình
+      description: "Không cho thu hồi yếu tố cuối cùng nếu tài khoản thuộc diện buộc 2FA (409)."
+      x-perm: PERM.VIII.1.SELF
+      responses:
+        '204': { description: Đã thu hồi }
+        '409': { $ref: '#/components/responses/Loi409' }
+
+  /auth/dang-xuat:
+    post:
+      tags: [Xác thực & phiên]
+      summary: Đăng xuất (đóng phiên hiện tại)
+      x-perm: PERM.VIII.1.SELF
+      responses:
+        '204': { description: Đã đóng phiên }
+
+  /auth/phien-hien-tai:
+    get:
+      tags: [Xác thực & phiên]
+      summary: Danh tính phiên hiện tại + CSRF token
+      description: Trả danh tính, tập quyền hiệu lực tóm tắt và CSRF token cho thao tác ghi.
+      x-perm: PERM.VIII.1.SELF
+      responses:
+        '200':
+          description: Danh tính phiên
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DanhTinhPhien' }
+        '401': { $ref: '#/components/responses/Loi401' }
+
+  /auth/doi-mat-khau:
+    post:
+      tags: [Xác thực & phiên]
+      summary: Đổi mật khẩu của chính mình (VIII.1.05)
+      x-perm: PERM.VIII.1.SELF
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [matKhauCu, matKhauMoi]
+              properties:
+                matKhauCu: { type: string }
+                matKhauMoi: { type: string }
+      responses:
+        '204': { description: Đã đổi mật khẩu }
+        '400': { $ref: '#/components/responses/Loi400' }
+
+  /auth/quen-mat-khau:
+    post:
+      tags: [Xác thực & phiên]
+      summary: Yêu cầu đặt lại mật khẩu qua liên kết (VIII.1.06)
+      x-perm: PERM.VIII.1.SELF
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenDangNhap]
+              properties:
+                tenDangNhap: { type: string }
+      responses:
+        '202': { description: Nếu tồn tại, gửi liên kết đặt lại (không tiết lộ tồn tại tài khoản) }
+
+  # ============================= NGƯỜI DÙNG (VII.1) =============================
+  /nguoi-dung/tra-cuu:
+    post:
+      tags: [Người dùng]
+      summary: Tra cứu danh sách tài khoản (lưới)
+      description: Lưới `nguoi_dung`. Whitelist cột/toán tử xem SD-04 §Whitelist.
+      x-perm: PERM.VII.1.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /nguoi-dung:
+    post:
+      tags: [Người dùng]
+      summary: Thêm tài khoản nội bộ (VII.1.03)
+      x-perm: PERM.VII.1.CREATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NguoiDungGhi' }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NguoiDung' }
+        '403': { $ref: '#/components/responses/Loi403' }
+        '409': { $ref: '#/components/responses/Loi409' }
+
+  /nguoi-dung/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdDuong'
+    get:
+      tags: [Người dùng]
+      summary: Xem chi tiết tài khoản (VII.1.02)
+      x-perm: PERM.VII.1.VIEW
+      responses:
+        '200':
+          description: Chi tiết
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NguoiDung' }
+        '404': { $ref: '#/components/responses/Loi404' }
+    put:
+      tags: [Người dùng]
+      summary: Cập nhật tài khoản (VII.1.05)
+      x-perm: PERM.VII.1.UPDATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NguoiDungGhi' }
+      responses:
+        '200':
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NguoiDung' }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /nguoi-dung/{id}/khoa-mo:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Người dùng]
+      summary: Kích hoạt / vô hiệu hoá tài khoản (VII.1.06)
+      x-perm: PERM.VII.1.TOGGLE_ACCOUNT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [active]
+              properties:
+                active: { type: boolean }
+      responses:
+        '204': { description: Đã đổi trạng thái }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /nguoi-dung/{id}/dat-lai-mat-khau:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Người dùng]
+      summary: Đặt lại mật khẩu / mở khoá (VII.1.07)
+      x-perm: PERM.VII.1.RESET_PWD
+      responses:
+        '204': { description: Đã đặt lại; buộc đổi mật khẩu lần đăng nhập sau }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /nguoi-dung/{id}/dong-phien:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Người dùng]
+      summary: Buộc kết thúc mọi phiên của tài khoản (VII.5.19)
+      x-perm: PERM.VII.5.UPDATE
+      responses:
+        '204': { description: Đã đóng mọi phiên }
+
+  /nguoi-dung/nhap-excel:
+    post:
+      tags: [Người dùng]
+      summary: Import tài khoản từ Excel (VII.1.08)
+      description: Dùng cổng ExcelPort chung; kiểm sơ đồ cột + luật; báo lỗi theo dòng.
+      x-perm: PERM.VII.1.IMPORT_EXCEL
+      requestBody: { $ref: '#/components/requestBodies/NhapExcel' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaNhap' }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /nguoi-dung/xuat-excel:
+    post:
+      tags: [Người dùng]
+      summary: Export danh sách tài khoản (VII.1.08)
+      description: Tôn trọng đúng DataScopeFilter như lưới; >100k dòng chạy nền.
+      x-perm: PERM.VII.1.EXPORT_EXCEL
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/XuatTep' }
+        '202': { $ref: '#/components/responses/TacVuNen' }
+
+  # ============================= NHÓM (VII.2) =============================
+  /nhom/tra-cuu:
+    post:
+      tags: [Nhóm người dùng]
+      summary: Tra cứu danh sách nhóm (lưới) (VII.2.01)
+      x-perm: PERM.VII.2.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /nhom:
+    post:
+      tags: [Nhóm người dùng]
+      summary: Thêm nhóm (VII.2.02)
+      x-perm: PERM.VII.2.CREATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NhomGhi' }
+      responses:
+        '201':
+          description: Đã tạo
+          content: { application/json: { schema: { $ref: '#/components/schemas/Nhom' } } }
+
+  /nhom/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    put:
+      tags: [Nhóm người dùng]
+      summary: Sửa nhóm (VII.2.02)
+      x-perm: PERM.VII.2.UPDATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/NhomGhi' } } }
+      responses:
+        '200': { description: Đã cập nhật, content: { application/json: { schema: { $ref: '#/components/schemas/Nhom' } } } }
+    delete:
+      tags: [Nhóm người dùng]
+      summary: Xoá / ngừng sử dụng nhóm (VII.2.03)
+      x-perm: PERM.VII.2.DELETE
+      responses:
+        '204': { description: Đã xoá/ngừng }
+
+  /nhom/{id}/thanh-vien:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Nhóm người dùng]
+      summary: Thêm thành viên nhóm (VII.2.04)
+      x-perm: PERM.VII.2.CREATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nguoiDungIds]
+              properties:
+                nguoiDungIds: { type: array, items: { type: integer, format: int64 } }
+      responses:
+        '204': { description: Đã thêm }
+    delete:
+      tags: [Nhóm người dùng]
+      summary: Gỡ thành viên nhóm (VII.2.04)
+      x-perm: PERM.VII.2.DELETE
+      parameters:
+        - { name: nguoiDungId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '204': { description: Đã gỡ }
+
+  # ============================= VAI TRÒ & QUYỀN (VII.3/VII.8) =============================
+  /vai-tro/tra-cuu:
+    post:
+      tags: [Vai trò & quyền]
+      summary: Tra cứu danh sách vai trò (lưới) (VII.3.01)
+      x-perm: PERM.VII.3.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /vai-tro:
+    post:
+      tags: [Vai trò & quyền]
+      summary: Thêm vai trò (VII.3.01)
+      x-perm: PERM.VII.3.CREATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/VaiTroGhi' } } }
+      responses:
+        '201': { description: Đã tạo, content: { application/json: { schema: { $ref: '#/components/schemas/VaiTro' } } } }
+
+  /vai-tro/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Vai trò & quyền]
+      summary: Xem chi tiết vai trò + quyền (VII.3.01)
+      x-perm: PERM.VII.3.VIEW
+      responses:
+        '200': { description: Chi tiết, content: { application/json: { schema: { $ref: '#/components/schemas/VaiTroChiTiet' } } } }
+    put:
+      tags: [Vai trò & quyền]
+      summary: Sửa vai trò (VII.3.01)
+      x-perm: PERM.VII.3.UPDATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/VaiTroGhi' } } }
+      responses:
+        '200': { description: Đã cập nhật, content: { application/json: { schema: { $ref: '#/components/schemas/VaiTro' } } } }
+    delete:
+      tags: [Vai trò & quyền]
+      summary: Xoá vai trò (vai trò he_thong không cho xoá) (VII.3.03)
+      x-perm: PERM.VII.3.DELETE
+      responses:
+        '204': { description: Đã xoá }
+        '409': { $ref: '#/components/responses/Loi409' }
+
+  /vai-tro/{id}/quyen:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    put:
+      tags: [Vai trò & quyền]
+      summary: Sửa ma trận quyền của vai trò — Lớp 1 (VII.3.02)
+      description: Thay toàn bộ tập mã quyền của vai trò bằng danh sách gửi lên (tích/bỏ trên UI).
+      x-perm: PERM.VII.3.EDIT_MATRIX
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [permMa]
+              properties:
+                permMa: { type: array, items: { type: string }, description: "Danh sách mã PERM.* đầy đủ sau khi tích/bỏ" }
+      responses:
+        '204': { description: Đã cập nhật ma trận }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /quyen:
+    get:
+      tags: [Vai trò & quyền]
+      summary: Danh mục quyền (registry) phục vụ màn hình cấp/thu quyền (VII.8.01)
+      description: Trả danh mục từ PermissionRegistry (các module tự khai báo), lọc con_khai_bao.
+      x-perm: PERM.VII.8.VIEW
+      parameters:
+        - { name: phanHe, in: query, required: false, schema: { type: string } }
+        - { name: conKhaiBao, in: query, required: false, schema: { type: boolean, default: true } }
+      responses:
+        '200':
+          description: Danh mục quyền
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/MoTaQuyen' } }
+
+  # ============================= GÁN VAI TRÒ — PHẠM VI (Lớp 2) =============================
+  /gan-vai-tro:
+    post:
+      tags: [Gán vai trò (phạm vi)]
+      summary: Gán vai trò theo phạm vi dữ liệu cho người dùng/nhóm (VII.3.04)
+      description: >
+        Tạo bản ghi `gan_vai_tro` (RoleAssignment + DataScope). scope_type ∈
+        SYSTEM/ORG/PROJECT/FOLDER/DOCSET/DOC; SYSTEM không có scopeId. keThua mở nhánh
+        ORG/FOLDER theo ltree (BR-17). Chủ thể USER hoặc GROUP.
+      x-perm: PERM.VII.3.ASSIGN_ROLE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/GanVaiTroGhi' } } }
+      responses:
+        '201': { description: Đã gán, content: { application/json: { schema: { $ref: '#/components/schemas/GanVaiTro' } } } }
+        '400': { $ref: '#/components/responses/Loi400' }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /gan-vai-tro/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    delete:
+      tags: [Gán vai trò (phạm vi)]
+      summary: Thu hồi vai trò / phạm vi (VII.3.05)
+      x-perm: PERM.VII.3.REVOKE_ROLE
+      responses:
+        '204': { description: Đã thu hồi }
+
+  /nguoi-dung/{id}/quyen-hieu-luc:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Gán vai trò (phạm vi)]
+      summary: Xem quyền hiệu lực của người dùng (VII.3.06 / I.4.05)
+      description: Trả union quyền (Lớp 1) + union phạm vi (Lớp 2) đã phân giải ở máy chủ (REQ-61).
+      x-perm: PERM.VII.3.VIEW
+      responses:
+        '200':
+          description: Quyền hiệu lực
+          content: { application/json: { schema: { $ref: '#/components/schemas/QuyenHieuLuc' } } }
+
+  # ============================= TỔ CHỨC (VI.14) =============================
+  /to-chuc/cay:
+    get:
+      tags: [Tổ chức]
+      summary: Xem cây cơ cấu tổ chức (VI.14.01)
+      x-perm: PERM.VI.14.VIEW
+      parameters:
+        - { name: goc, in: query, required: false, schema: { type: integer, format: int64 }, description: "Nút gốc; bỏ trống = toàn cây trong phạm vi" }
+      responses:
+        '200':
+          description: Cây đơn vị (lọc theo DataScopeFilter ORG)
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NutToChuc' } } } }
+
+  /to-chuc/don-vi/tra-cuu:
+    post:
+      tags: [Tổ chức]
+      summary: Tra cứu danh sách đơn vị (lưới) (VI.14.01)
+      x-perm: PERM.VI.14.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /to-chuc/don-vi:
+    post:
+      tags: [Tổ chức]
+      summary: Thêm đơn vị (VI.14.02)
+      x-perm: PERM.VI.14.CREATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DonViGhi' } } }
+      responses:
+        '201': { description: Đã tạo, content: { application/json: { schema: { $ref: '#/components/schemas/NutToChuc' } } } }
+        '409': { $ref: '#/components/responses/Loi409' }
+
+  /to-chuc/don-vi/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    put:
+      tags: [Tổ chức]
+      summary: Sửa đơn vị (VI.14.03)
+      x-perm: PERM.VI.14.UPDATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DonViGhi' } } }
+      responses:
+        '200': { description: Đã cập nhật, content: { application/json: { schema: { $ref: '#/components/schemas/NutToChuc' } } } }
+    delete:
+      tags: [Tổ chức]
+      summary: Xoá đơn vị (chặn nếu còn tham chiếu — BR-21) (VI.14.04)
+      x-perm: PERM.VI.14.DELETE
+      responses:
+        '204': { description: Đã xoá }
+        '409': { $ref: '#/components/responses/Loi409' }
+
+  /to-chuc/don-vi/{id}/di-chuyen:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Tổ chức]
+      summary: Di chuyển đơn vị (đổi cha; cập nhật ltree toàn nhánh) (VI.14.03, REQ-63)
+      x-perm: PERM.VI.14.UPDATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chaMoiId]
+              properties:
+                chaMoiId: { type: integer, format: int64, nullable: true, description: "null = đưa lên gốc" }
+      responses:
+        '204': { description: Đã di chuyển (cập nhật tiền tố ltree) }
+        '409': { description: "Vi phạm: chọn cha là con cháu (chống vòng)", content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+
+  /to-chuc/loai-cap:
+    get:
+      tags: [Tổ chức]
+      summary: Danh mục loại cấp tổ chức tuỳ biến (VI.14)
+      x-perm: PERM.VI.14.VIEW
+      responses:
+        '200': { description: Danh mục, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/LoaiCapToChuc' } } } } }
+    post:
+      tags: [Tổ chức]
+      summary: Thêm loại cấp tổ chức (VI.14.02)
+      x-perm: PERM.VI.14.CREATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/LoaiCapToChuc' } } }
+      responses:
+        '201': { description: Đã tạo, content: { application/json: { schema: { $ref: '#/components/schemas/LoaiCapToChuc' } } } }
+
+  /to-chuc/chuc-danh:
+    get:
+      tags: [Tổ chức]
+      summary: Danh mục chức danh (VI.14)
+      x-perm: PERM.VI.14.VIEW
+      responses:
+        '200': { description: Danh mục, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ChucDanh' } } } } }
+    post:
+      tags: [Tổ chức]
+      summary: Thêm chức danh (VI.14.02)
+      x-perm: PERM.VI.14.CREATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ChucDanh' } } }
+      responses:
+        '201': { description: Đã tạo, content: { application/json: { schema: { $ref: '#/components/schemas/ChucDanh' } } } }
+
+  /to-chuc/membership:
+    post:
+      tags: [Tổ chức]
+      summary: Gán người dùng vào đơn vị + chức danh (VI.14.02, REQ-59)
+      description: Một người nhiều nút, đúng một nút chính (BR-18).
+      x-perm: PERM.VI.14.CREATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/MembershipGhi' } } }
+      responses:
+        '201': { description: Đã gán, content: { application/json: { schema: { $ref: '#/components/schemas/Membership' } } } }
+        '409': { $ref: '#/components/responses/Loi409' }
+
+  /to-chuc/membership/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    delete:
+      tags: [Tổ chức]
+      summary: Gỡ membership (VI.14.03)
+      x-perm: PERM.VI.14.UPDATE
+      responses:
+        '204': { description: Đã gỡ }
+
+  /to-chuc/nhap-excel:
+    post:
+      tags: [Tổ chức]
+      summary: Import cơ cấu tổ chức từ Excel (VI.14.05, REQ-64)
+      x-perm: PERM.VI.14.IMPORT_EXCEL
+      requestBody: { $ref: '#/components/requestBodies/NhapExcel' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaNhap' }
+
+  /to-chuc/xuat-excel:
+    post:
+      tags: [Tổ chức]
+      summary: Export cơ cấu tổ chức (VI.14.05)
+      x-perm: PERM.VI.14.EXPORT_EXCEL
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/XuatTep' }
+
+  # ============================= THAM SỐ HỆ THỐNG (VII.5) =============================
+  /tham-so/tra-cuu:
+    post:
+      tags: [Tham số hệ thống]
+      summary: Tra cứu danh sách tham số hệ thống (lưới) (VII.5.01)
+      x-perm: PERM.VII.5.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /tham-so/{khoa}:
+    parameters:
+      - { name: khoa, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [Tham số hệ thống]
+      summary: Cập nhật giá trị tham số (VII.5.02..13)
+      x-perm: PERM.VII.5.UPDATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [giaTri]
+              properties:
+                giaTri: { type: string }
+      responses:
+        '204': { description: Đã cập nhật }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /phien-dang-nhap:
+    get:
+      tags: [Tham số hệ thống]
+      summary: Tra cứu phiên đăng nhập đang hoạt động (VII.5.19)
+      x-perm: PERM.VII.5.VIEW
+      responses:
+        '200':
+          description: Danh sách phiên
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PhienLamViec' } } } }
+
+  # ============================= NHẬT KÝ (VII.4) =============================
+  /nhat-ky/thao-tac/tra-cuu:
+    post:
+      tags: [Nhật ký]
+      summary: Tra cứu nhật ký thao tác (lưới) (VII.4.01)
+      x-perm: PERM.VII.4.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /nhat-ky/truy-cap/tra-cuu:
+    post:
+      tags: [Nhật ký]
+      summary: Tra cứu nhật ký truy cập (lưới) (VII.4.04)
+      x-perm: PERM.VII.4.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /nhat-ky/kiem-toan-ven:
+    post:
+      tags: [Nhật ký]
+      summary: Chạy kiểm tra toàn vẹn chuỗi băm móc xích (VII.4, REQ-53, BR-10)
+      description: Tính lại chuỗi băm độc lập; trả vị trí đầu tiên lệch nếu có.
+      x-perm: PERM.VII.4.VIEW
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tu: { type: string, format: date-time }
+                den: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Kết quả kiểm toàn vẹn
+          content: { application/json: { schema: { $ref: '#/components/schemas/KetQuaKiemToan' } } }
+
+  /nhat-ky/tac-vu-nen/tra-cuu:
+    post:
+      tags: [Nhật ký]
+      summary: Tra cứu nhật ký tác vụ nền / hàng đợi (VII.4.05)
+      x-perm: PERM.VII.4.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /nhat-ky/tac-vu-nen/{id}/chay-lai:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Nhật ký]
+      summary: Chạy lại tác vụ nền bị lỗi (VII.4.06)
+      x-perm: PERM.VII.4.RETRY
+      responses:
+        '204': { description: Đã đưa lại hàng đợi }
+
+  # ============================= DỰ ÁN (I.1/VI.1) =============================
+  /du-an/tra-cuu:
+    post:
+      tags: [Dự án]
+      summary: Tra cứu danh sách dự án (lưới) (I.1.01)
+      x-perm: PERM.I.1.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /du-an:
+    post:
+      tags: [Dự án]
+      summary: Khởi tạo dự án (từ mẫu cấu trúc hoặc sao chép) (I.1.03/04)
+      x-perm: PERM.I.1.CREATE_PROJECT
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DuAnGhi' } } }
+      responses:
+        '201': { description: Đã tạo, content: { application/json: { schema: { $ref: '#/components/schemas/DuAn' } } } }
+
+  /du-an/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Dự án]
+      summary: Xem chi tiết dự án (I.1.02)
+      x-perm: PERM.I.1.VIEW
+      responses:
+        '200': { description: Chi tiết, content: { application/json: { schema: { $ref: '#/components/schemas/DuAn' } } } }
+        '404': { $ref: '#/components/responses/Loi404' }
+    put:
+      tags: [Dự án]
+      summary: Cập nhật thông tin dự án (I.1.05)
+      x-perm: PERM.I.1.UPDATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DuAnGhi' } } }
+      responses:
+        '200': { description: Đã cập nhật, content: { application/json: { schema: { $ref: '#/components/schemas/DuAn' } } } }
+
+  /du-an/{id}/trang-thai:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Dự án]
+      summary: Chuyển trạng thái dự án (I.1.06)
+      x-perm: PERM.I.1.CHANGE_STATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [trangThai]
+              properties:
+                trangThai: { type: string, enum: [PREPARING, ACTIVE, PAUSED, CLOSED] }
+      responses:
+        '204': { description: Đã chuyển trạng thái }
+
+  /du-an/{id}/thanh-vien/tra-cuu:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Dự án]
+      summary: Tra cứu thành viên dự án (lưới) (I.2.01)
+      x-perm: PERM.I.2.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /du-an/{id}/thanh-vien:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Dự án]
+      summary: Thêm thành viên dự án (I.2.02)
+      x-perm: PERM.I.2.CREATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nguoiDungId, vaiTroDuAnId]
+              properties:
+                nguoiDungId: { type: integer, format: int64 }
+                vaiTroDuAnId: { type: integer, format: int64 }
+      responses:
+        '201': { description: Đã thêm }
+
+  /du-an/{id}/cay-thu-muc:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Thư mục]
+      summary: Xem cây thư mục dự án (I.3.01)
+      x-perm: PERM.I.3.VIEW
+      responses:
+        '200':
+          description: Cây thư mục (đã lọc phạm vi FOLDER)
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ThuMuc' } } } }
+
+  # ============================= THƯ MỤC (I.3/I.4) =============================
+  /thu-muc:
+    post:
+      tags: [Thư mục]
+      summary: Thêm thư mục (I.3.02)
+      x-perm: PERM.I.3.CREATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ThuMucGhi' } } }
+      responses:
+        '201': { description: Đã tạo, content: { application/json: { schema: { $ref: '#/components/schemas/ThuMuc' } } } }
+
+  /thu-muc/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    put:
+      tags: [Thư mục]
+      summary: Sửa thư mục (I.3.03)
+      x-perm: PERM.I.3.UPDATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ThuMucGhi' } } }
+      responses:
+        '200': { description: Đã cập nhật, content: { application/json: { schema: { $ref: '#/components/schemas/ThuMuc' } } } }
+    delete:
+      tags: [Thư mục]
+      summary: Xoá thư mục (xoá mềm → thùng rác) (I.3.05)
+      x-perm: PERM.I.3.DELETE
+      responses:
+        '204': { description: Đã xoá mềm }
+
+  /thu-muc/{id}/di-chuyen:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Thư mục]
+      summary: Di chuyển thư mục (cập nhật ltree nhánh) (I.3.04)
+      x-perm: PERM.I.3.UPDATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chaMoiId]
+              properties:
+                chaMoiId: { type: integer, format: int64, nullable: true }
+      responses:
+        '204': { description: Đã di chuyển }
+
+  /thu-muc/{id}/quyen:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Thư mục]
+      summary: Xem bảng quyền thư mục (I.4.01)
+      x-perm: PERM.I.4.VIEW
+      responses:
+        '200': { description: Bảng quyền, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ThuMucQuyen' } } } } }
+    post:
+      tags: [Thư mục]
+      summary: Thêm/sửa mức quyền thư mục (I.4.02/03)
+      x-perm: PERM.I.4.UPDATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ThuMucQuyen' } } }
+      responses:
+        '204': { description: Đã cập nhật quyền }
+
+  /thu-muc/{id}/ke-thua-quyen:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Thư mục]
+      summary: Ngắt / khôi phục kế thừa quyền (I.4.04)
+      x-perm: PERM.I.4.INHERIT_TOGGLE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [keThua]
+              properties:
+                keThua: { type: boolean }
+      responses:
+        '204': { description: Đã đổi kế thừa }
+
+  # ============================= BỘ HỒ SƠ (I.5) =============================
+  /bo-ho-so/tra-cuu:
+    post:
+      tags: [Bộ hồ sơ]
+      summary: Tra cứu danh sách bộ hồ sơ (lưới) (I.5.01)
+      x-perm: PERM.I.5.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /bo-ho-so:
+    post:
+      tags: [Bộ hồ sơ]
+      summary: Thêm bộ hồ sơ (I.5.01)
+      x-perm: PERM.I.5.CREATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BoHoSoGhi' } } }
+      responses:
+        '201': { description: Đã tạo, content: { application/json: { schema: { $ref: '#/components/schemas/BoHoSo' } } } }
+
+  /bo-ho-so/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Bộ hồ sơ]
+      summary: Xem chi tiết bộ hồ sơ (I.5.03)
+      x-perm: PERM.I.5.VIEW
+      responses:
+        '200': { description: Chi tiết, content: { application/json: { schema: { $ref: '#/components/schemas/BoHoSo' } } } }
+    put:
+      tags: [Bộ hồ sơ]
+      summary: Cập nhật bộ hồ sơ (I.5.04)
+      x-perm: PERM.I.5.UPDATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BoHoSoGhi' } } }
+      responses:
+        '200': { description: Đã cập nhật, content: { application/json: { schema: { $ref: '#/components/schemas/BoHoSo' } } } }
+    delete:
+      tags: [Bộ hồ sơ]
+      summary: Huỷ bộ hồ sơ nháp (xoá mềm) (I.5.06)
+      x-perm: PERM.I.5.DISCARD
+      responses:
+        '204': { description: Đã xoá mềm }
+
+  # ============================= TÀI LIỆU (I.6/I.7) =============================
+  /tai-lieu/tra-cuu:
+    post:
+      tags: [Tài liệu]
+      summary: Tra cứu danh sách tài liệu (lưới) (I.6.01)
+      x-perm: PERM.I.6.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /tai-lieu:
+    post:
+      tags: [Tài liệu]
+      summary: Tạo tài liệu + tải lên phiên bản đầu (I.6.03)
+      description: Gắn tệp đã hoàn tất tải lên (tepId từ /tai-len/{phienId}/hoan-tat).
+      x-perm: PERM.I.6.UPLOAD
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/TaiLieuGhi' } } }
+      responses:
+        '201': { description: Đã tạo, content: { application/json: { schema: { $ref: '#/components/schemas/TaiLieu' } } } }
+
+  /tai-lieu/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Tài liệu]
+      summary: Xem chi tiết tài liệu (I.6.02)
+      x-perm: PERM.I.6.VIEW
+      responses:
+        '200': { description: Chi tiết, content: { application/json: { schema: { $ref: '#/components/schemas/TaiLieu' } } } }
+    put:
+      tags: [Tài liệu]
+      summary: Cập nhật thông tin tài liệu (I.6.06)
+      x-perm: PERM.I.6.UPDATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/TaiLieuGhi' } } }
+      responses:
+        '200': { description: Đã cập nhật, content: { application/json: { schema: { $ref: '#/components/schemas/TaiLieu' } } } }
+    delete:
+      tags: [Tài liệu]
+      summary: Xoá tài liệu (xoá mềm) (I.6.13)
+      x-perm: PERM.I.6.DELETE
+      responses:
+        '204': { description: Đã xoá mềm }
+
+  /tai-lieu/{id}/phien-ban:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Tài liệu]
+      summary: Xem danh sách phiên bản tài liệu (I.7.01)
+      x-perm: PERM.I.7.VIEW
+      responses:
+        '200': { description: Danh sách phiên bản, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PhienBanTaiLieu' } } } } }
+    post:
+      tags: [Tài liệu]
+      summary: Tải phiên bản mới cho tài liệu (I.6.05)
+      x-perm: PERM.I.6.UPLOAD
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tepId]
+              properties:
+                tepId: { type: integer, format: int64 }
+                ghiChu: { type: string }
+      responses:
+        '201': { description: Đã thêm phiên bản, content: { application/json: { schema: { $ref: '#/components/schemas/PhienBanTaiLieu' } } } }
+
+  /tai-lieu/{id}/khoa:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Tài liệu]
+      summary: Khoá tài liệu để sửa — check-out (I.6.09)
+      x-perm: PERM.I.6.CHECKOUT
+      responses:
+        '204': { description: Đã khoá }
+        '409': { $ref: '#/components/responses/Loi409' }
+    delete:
+      tags: [Tài liệu]
+      summary: Huỷ khoá / buộc mở khoá (I.6.11)
+      x-perm: PERM.I.6.FORCE_UNLOCK
+      responses:
+        '204': { description: Đã mở khoá }
+
+  /tai-lieu/{id}/tra-tep:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Tài liệu]
+      summary: Trả tệp đã sửa — check-in (I.6.10)
+      x-perm: PERM.I.6.CHECKIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tepId]
+              properties:
+                tepId: { type: integer, format: int64 }
+                ghiChu: { type: string }
+      responses:
+        '201': { description: Đã check-in, content: { application/json: { schema: { $ref: '#/components/schemas/PhienBanTaiLieu' } } } }
+
+  /tai-lieu/nhap-excel:
+    post:
+      tags: [Tài liệu]
+      summary: Import thông tin tài liệu bằng Excel (I.6.08)
+      x-perm: PERM.I.6.IMPORT_EXCEL
+      requestBody: { $ref: '#/components/requestBodies/NhapExcel' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaNhap' }
+
+  /tai-lieu/xuat-excel:
+    post:
+      tags: [Tài liệu]
+      summary: Export thông tin tài liệu bằng Excel (I.6.08)
+      x-perm: PERM.I.6.EXPORT_EXCEL
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/XuatTep' }
+        '202': { $ref: '#/components/responses/TacVuNen' }
+
+  # ============================= TỆP (tải lên/tải xuống) =============================
+  /tai-len:
+    post:
+      tags: [Tệp]
+      summary: Bắt đầu phiên tải lên theo phần (tới 2 GB) (I.6.03, REQ-21)
+      x-perm: PERM.I.6.UPLOAD
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BatDauTaiLen' } } }
+      responses:
+        '201':
+          description: Đã mở phiên tải lên
+          content: { application/json: { schema: { $ref: '#/components/schemas/PhienTaiLen' } } }
+
+  /tai-len/{phienId}/phan/{so}:
+    parameters:
+      - { name: phienId, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: so, in: path, required: true, schema: { type: integer } }
+    put:
+      tags: [Tệp]
+      summary: Gửi một phần của tệp (REQ-21)
+      x-perm: PERM.I.6.UPLOAD
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        '204': { description: Đã nhận phần }
+
+  /tai-len/{phienId}/hoan-tat:
+    parameters:
+      - { name: phienId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Tệp]
+      summary: Hoàn tất tải lên (kiểm SHA-256, kiểm loại tệp bằng magic bytes, xếp việc quét mã độc/chuyển đổi) (BR-14, F-S2-06)
+      description: >
+        Gateway kiểm LOẠI TỆP theo DANH SÁCH TRẮNG VI.15 bằng MAGIC BYTES đọc từ nội dung
+        (KHÔNG tin `content_type` client). Loại ngoài danh sách trắng → 415. Sau đó kiểm
+        SHA-256 và xếp việc quét mã độc/chuyển đổi (tham số `tep.bat_buoc_kiem_dinh_dang`).
+      x-perm: PERM.I.6.UPLOAD
+      responses:
+        '200':
+          description: Đã hoàn tất; trả tepId
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tepId: { type: integer, format: int64 }
+                  sha256: { type: string }
+                  loaiTep: { type: string, description: "Mã định dạng VI.15 nhận diện qua magic bytes" }
+                  trangThaiQuet: { type: string }
+        '415': { $ref: '#/components/responses/Loi415' }
+
+  /tep/{id}/url-tai:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Tệp]
+      summary: Lấy URL ký để tải xuống/xem (hạn 15') (I.6.14, BR-12, REQ-27)
+      description: >
+        FileGateway gọi PDP.Authorize(PERM.I.6.DOWNLOAD, scope của tài liệu) TRƯỚC khi
+        ký URL. Mọi lượt ghi nhật ký truy cập.
+      x-perm: PERM.I.6.DOWNLOAD
+      responses:
+        '200':
+          description: URL ký (hết hạn 15')
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url: { type: string, format: uri }
+                  hetHanLuc: { type: string, format: date-time }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  # ============================= QUY TRÌNH: TRÌNH/DUYỆT/PHÁT HÀNH =============================
+  /bo-ho-so/{id}/kiem-tra-trinh:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Kiểm tra điều kiện trình (II.1.01)
+      x-perm: PERM.II.1.PRECHECK_SUBMIT
+      responses:
+        '200': { description: Kết quả kiểm tra, content: { application/json: { schema: { $ref: '#/components/schemas/KetQuaKiemTra' } } } }
+
+  /bo-ho-so/{id}/trinh:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Trình bộ hồ sơ (ghim phiên bản định nghĩa quy trình) (II.1.02, REQ-62)
+      description: WorkflowEngine.KhoiTao ghim quy_trinh_id phiên bản ACTIVE; phân giải người runtime.
+      x-perm: PERM.II.1.SUBMIT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quyTrinhMa: { type: string, description: "Bỏ trống = dùng quy trình mặc định của thư mục/loại hồ sơ" }
+                phienBanTaiLieuIds: { type: array, items: { type: integer, format: int64 } }
+                mucDich: { type: string }
+      responses:
+        '201': { description: Đã trình, content: { application/json: { schema: { $ref: '#/components/schemas/TheHienQuyTrinh' } } } }
+        '409': { $ref: '#/components/responses/Loi409' }
+
+  /bo-ho-so/{id}/trinh-lai:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Trình lại bộ hồ sơ bị trả lại (II.1.03)
+      description: >
+        Chỉ áp cho bộ hồ sơ ở trạng thái RETURNED. Mở vòng (round) mới; điểm vào theo
+        `dinh_nghia_quy_trinh.trinh_lai_tu` (RETURNED_STEP = bước bị trả / START = từ đầu).
+        Tách khỏi /trinh để thực thi đúng quyền RESUBMIT (khác SUBMIT lần đầu).
+      x-perm: PERM.II.1.RESUBMIT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phienBanTaiLieuIds: { type: array, items: { type: integer, format: int64 } }
+                ghiChu: { type: string }
+      responses:
+        '201': { description: Đã trình lại, content: { application/json: { schema: { $ref: '#/components/schemas/TheHienQuyTrinh' } } } }
+        '409': { $ref: '#/components/responses/Loi409' }
+
+  /the-hien-quy-trinh/{id}/thu-hoi:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Thu hồi bộ hồ sơ đã trình (II.1.04)
+      x-perm: PERM.II.1.WITHDRAW
+      responses:
+        '204': { description: Đã thu hồi }
+
+  /nhiem-vu/tra-cuu:
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Tra cứu việc cần/đã xử lý — Việc của tôi (lưới) (II.2.01/02)
+      x-perm: PERM.II.2.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /nhiem-vu/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Mở hồ sơ cần xử lý (II.3.01)
+      x-perm: PERM.II.3.OPEN_TASK
+      responses:
+        '200': { description: Chi tiết nhiệm vụ, content: { application/json: { schema: { $ref: '#/components/schemas/NhiemVu' } } } }
+
+  /nhiem-vu/{id}/xu-ly:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Duyệt Đạt / Đạt kèm lưu ý / Trả lại và chuyển bước (II.3.02/03)
+      description: WorkflowEngine.XuLyNhiemVu — PASS đi tiếp, RETURN về người lập (BR-05).
+      x-perm: PERM.II.3.APPROVE_PASS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ketLuan]
+              properties:
+                ketLuan: { type: string, enum: [PASS, PASS_NOTE, RETURN] }
+                maKetQua: { type: string, description: "Mã kết quả kiểm tra (VI.19)" }
+                ghiChu: { type: string }
+      responses:
+        '204': { description: Đã xử lý và chuyển bước }
+        '403': { $ref: '#/components/responses/Loi403' }
+
+  /phat-hanh/cho-tra-cuu:
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Tra cứu danh sách chờ phát hành (lưới) (III.1.01)
+      x-perm: PERM.III.1.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /phat-hanh:
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Phát hành ngay hoặc hẹn giờ (III.2.01/02)
+      description: Hẹn giờ → đặt việc SCHEDULE_RELEASE; worker kiểm lại quyền/trạng thái lúc chạy.
+      x-perm: PERM.III.2.RELEASE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PhatHanhGhi' } } }
+      responses:
+        '201': { description: Đã phát hành / đã hẹn, content: { application/json: { schema: { $ref: '#/components/schemas/PhatHanh' } } } }
+
+  /phat-hanh/{id}/huy:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Huỷ hiệu lực hồ sơ đã phát hành (III.2.05)
+      x-perm: PERM.III.2.REVOKE_RELEASE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lyDo: { type: string }
+      responses:
+        '204': { description: Đã huỷ hiệu lực }
+
+  /phat-hanh/{id}/xac-nhan-nhan:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Quy trình (trình/duyệt/phát hành)]
+      summary: Xác nhận đã nhận hồ sơ (III.3.03)
+      x-perm: PERM.III.3.ACK_RECEIPT
+      responses:
+        '204': { description: Đã xác nhận }
+
+  # ============================= BÌNH LUẬN & Ý KIẾN (II.4/II.6) =============================
+  /binh-luan/tra-cuu:
+    post:
+      tags: [Bình luận & ý kiến]
+      summary: Xem, lọc danh sách bình luận (lưới) (II.6.09)
+      description: Lọc phạm vi nhìn thấy (INTERNAL/GROUP/ALL) ở máy chủ (REQ-38).
+      x-perm: PERM.II.6.COMMENT_VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /binh-luan:
+    post:
+      tags: [Bình luận & ý kiến]
+      summary: Thêm bình luận (ghim điểm/vùng/trích đoạn) (II.6.01/02)
+      x-perm: PERM.II.6.COMMENT_ADD
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BinhLuanGhi' } } }
+      responses:
+        '201': { description: Đã thêm (đẩy SSE cho người trong phạm vi), content: { application/json: { schema: { $ref: '#/components/schemas/BinhLuan' } } } }
+
+  /binh-luan/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    put:
+      tags: [Bình luận & ý kiến]
+      summary: Sửa bình luận của mình (II.6.07)
+      x-perm: PERM.II.6.COMMENT_EDIT
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BinhLuanGhi' } } }
+      responses:
+        '200': { description: Đã sửa, content: { application/json: { schema: { $ref: '#/components/schemas/BinhLuan' } } } }
+    delete:
+      tags: [Bình luận & ý kiến]
+      summary: Xoá bình luận của mình (II.6.07)
+      x-perm: PERM.II.6.COMMENT_DELETE
+      responses:
+        '204': { description: Đã xoá }
+
+  /binh-luan/{id}/pham-vi:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Bình luận & ý kiến]
+      summary: Chọn phạm vi nhìn thấy nội bộ/nhóm/mọi người (II.6.06)
+      x-perm: PERM.II.6.COMMENT_SCOPE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phamVi]
+              properties:
+                phamVi: { type: string, enum: [INTERNAL, GROUP, ALL] }
+                nguoiDungIds: { type: array, items: { type: integer, format: int64 }, description: "Bắt buộc khi phamVi=GROUP" }
+      responses:
+        '204': { description: Đã đặt phạm vi }
+
+  /binh-luan/{id}/chuyen-y-kien:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Bình luận & ý kiến]
+      summary: Chuyển bình luận thành ý kiến kiểm tra/thẩm định (II.6.12)
+      x-perm: PERM.II.6.COMMENT_CONVERT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mucDo]
+              properties:
+                mucDo: { type: string, enum: [MUST_FIX, NOTE] }
+                maKetQua: { type: string }
+      responses:
+        '201': { description: Đã chuyển thành ý kiến, content: { application/json: { schema: { $ref: '#/components/schemas/YKienKiemTra' } } } }
+
+  /y-kien/tra-cuu:
+    post:
+      tags: [Bình luận & ý kiến]
+      summary: Tra cứu danh sách ý kiến thẩm định (lưới) (II.4.05)
+      x-perm: PERM.II.4.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /y-kien:
+    post:
+      tags: [Bình luận & ý kiến]
+      summary: Thêm ý kiến thẩm định (đánh dấu/chung bộ hồ sơ) (II.4.01/03)
+      x-perm: PERM.II.4.REVIEW_ADD
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/YKienGhi' } } }
+      responses:
+        '201': { description: Đã thêm, content: { application/json: { schema: { $ref: '#/components/schemas/YKienKiemTra' } } } }
+
+  /y-kien/{id}/phan-hoi:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Bình luận & ý kiến]
+      summary: Phản hồi ý kiến (II.4.06)
+      x-perm: PERM.II.4.REVIEW_REPLY
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phanHoi]
+              properties:
+                phanHoi: { type: string }
+      responses:
+        '204': { description: Đã phản hồi }
+
+  /su-kien:
+    get:
+      tags: [Bình luận & ý kiến]
+      summary: Luồng sự kiện SSE (bình luận mới, thông báo) (II.6.10, X.1.07)
+      description: >
+        Kênh một chiều text/event-stream; fan-out qua PostgreSQL LISTEN/NOTIFY.
+        Máy chủ kiểm Origin và LỌC PHẠM VI NHÌN THẤY TRƯỚC KHI ĐẨY (BR-06). Chỉ đẩy
+        sự kiện người dùng được phép thấy.
+      x-perm: PERM.VIII.1.SELF
+      parameters:
+        - { name: kenh, in: query, required: false, schema: { type: string }, description: "Lọc theo bộ hồ sơ/tài liệu (vẫn kiểm quyền máy chủ)" }
+      responses:
+        '200':
+          description: Luồng SSE
+          content:
+            text/event-stream:
+              schema: { type: string }
+
+  # ============================= ĐỊNH NGHĨA QUY TRÌNH (IV) =============================
+  /quy-trinh/tra-cuu:
+    post:
+      tags: [Định nghĩa quy trình]
+      summary: Tra cứu danh sách quy trình (lưới) (IV.1.01)
+      x-perm: PERM.IV.1.VIEW
+      requestBody: { $ref: '#/components/requestBodies/YeuCauLuoi' }
+      responses:
+        '200': { $ref: '#/components/responses/KetQuaLuoi' }
+
+  /quy-trinh:
+    post:
+      tags: [Định nghĩa quy trình]
+      summary: Thêm định nghĩa quy trình (IV.1.01)
+      x-perm: PERM.IV.1.CREATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/QuyTrinhGhi' } } }
+      responses:
+        '201': { description: Đã tạo, content: { application/json: { schema: { $ref: '#/components/schemas/QuyTrinh' } } } }
+
+  /quy-trinh/{id}:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    get:
+      tags: [Định nghĩa quy trình]
+      summary: Xem chi tiết quy trình + bước + chuyển tiếp (IV.1.02)
+      x-perm: PERM.IV.1.VIEW
+      responses:
+        '200': { description: Chi tiết, content: { application/json: { schema: { $ref: '#/components/schemas/QuyTrinhChiTiet' } } } }
+    put:
+      tags: [Định nghĩa quy trình]
+      summary: Sửa thông tin quy trình (sửa luồng → tạo phiên bản mới) (IV.1.03)
+      x-perm: PERM.IV.1.UPDATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/QuyTrinhGhi' } } }
+      responses:
+        '200': { description: Đã cập nhật, content: { application/json: { schema: { $ref: '#/components/schemas/QuyTrinh' } } } }
+
+  /quy-trinh/{id}/buoc:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Định nghĩa quy trình]
+      summary: Thêm bước quy trình (gắn PERM + quy tắc phân giải người) (IV.2.01)
+      description: kieu_phan_giai ∈ ROLE/USER/ORG_POSITION/REL_TO_SUBMITTER/PROJECT_ORG (UC-ORG-01).
+      x-perm: PERM.IV.2.CREATE
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BuocQuyTrinhGhi' } } }
+      responses:
+        '201': { description: Đã thêm bước, content: { application/json: { schema: { $ref: '#/components/schemas/BuocQuyTrinh' } } } }
+
+  /quy-trinh/{id}/kiem-tra-hop-le:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Định nghĩa quy trình]
+      summary: Kiểm tra hợp lệ quy trình trước kích hoạt (IV.2.04)
+      x-perm: PERM.IV.2.VALIDATE
+      responses:
+        '200': { description: Kết quả kiểm tra, content: { application/json: { schema: { $ref: '#/components/schemas/KetQuaKiemTra' } } } }
+
+  /quy-trinh/{id}/kich-hoat:
+    parameters: [ { $ref: '#/components/parameters/IdDuong' } ]
+    post:
+      tags: [Định nghĩa quy trình]
+      summary: Kích hoạt phiên bản quy trình (chỉ một ACTIVE mỗi mã) (IV.1.04)
+      x-perm: PERM.IV.1.TOGGLE_ACTIVE
+      responses:
+        '204': { description: Đã kích hoạt }
+        '409': { $ref: '#/components/responses/Loi409' }
+
+  /quy-trinh/ma-tran-phu-trach/{boHoSoId}:
+    parameters:
+      - { name: boHoSoId, in: path, required: true, schema: { type: integer, format: int64 } }
+    put:
+      tags: [Định nghĩa quy trình]
+      summary: Cấu hình ma trận người phụ trách (IV.3.02, REQ-62)
+      x-perm: PERM.IV.3.UPDATE
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true, description: "Ánh xạ bước → quy tắc phân giải (xem BuocQuyTrinhGhi)" }
+      responses:
+        '204': { description: Đã cấu hình }
+
+# =====================================================================
+# COMPONENTS
+# =====================================================================
+components:
+
+  securitySchemes:
+    cookiePhien:
+      type: apiKey
+      in: cookie
+      name: __Host-edms_session
+      description: >
+        Cookie phiên __Host- (HttpOnly; Secure; SameSite=Lax). Thao tác ghi còn yêu
+        cầu header CSRF `X-CSRF-Token` khớp token lấy từ /auth/phien-hien-tai (ASVS).
+
+  parameters:
+    IdDuong:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+
+  requestBodies:
+    YeuCauLuoi:
+      required: true
+      description: Yêu cầu lưới chuẩn (lọc/sắp xếp/phân trang phía máy chủ).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/YeuCauLuoi' }
+    NhapExcel:
+      required: true
+      description: Tệp Excel import (multipart). Validate theo LuoiDef của module.
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [tep]
+            properties:
+              tep: { type: string, format: binary }
+              boQuaDongLoi: { type: boolean, default: false }
+
+  responses:
+    KetQuaLuoi:
+      description: Trang dữ liệu trong phạm vi + tổng số dòng (đã AND DataScopeFilter).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/KetQuaLuoi' }
+    KetQuaNhap:
+      description: Kết quả import (số dòng nhận/lỗi, lỗi theo dòng).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/KetQuaNhap' }
+    XuatTep:
+      description: Tệp xuất (nhỏ, trả trực tiếp).
+      content:
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+          schema: { type: string, format: binary }
+    TacVuNen:
+      description: Việc lớn chạy nền; trả mã tác vụ để theo dõi.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              tacVuId: { type: string }
+              trangThai: { type: string, example: PENDING }
+    Loi400:
+      description: Dữ liệu không hợp lệ
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Loi401:
+      description: Chưa xác thực / sai thông tin đăng nhập
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Loi403:
+      description: Không đủ quyền (Lớp 1 hoặc ngoài phạm vi Lớp 2)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Loi404:
+      description: Không tìm thấy (hoặc ngoài phạm vi nhìn thấy)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Loi409:
+      description: Xung đột (trùng mã, vi phạm ràng buộc, còn tham chiếu)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Loi415:
+      description: Loại tệp không nằm trong danh sách trắng VI.15 (kiểm bằng magic bytes — F-S2-06)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Loi429:
+      description: Quá nhiều yêu cầu (làm chậm theo tài khoản+IP)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+
+  schemas:
+
+    # ---------- RFC 9457 ----------
+    Problem:
+      type: object
+      description: Lỗi theo RFC 9457 (application/problem+json).
+      properties:
+        type: { type: string, format: uri, default: "about:blank", example: "https://edms.example.local/loi/ngoai-pham-vi" }
+        title: { type: string, example: "Không đủ quyền" }
+        status: { type: integer, example: 403 }
+        detail: { type: string, example: "Thiếu PERM.I.6.DOWNLOAD hoặc đối tượng ngoài phạm vi được cấp." }
+        instance: { type: string, format: uri }
+        maLoi: { type: string, description: "Mã lỗi nội bộ EDMS (mở rộng)", example: "PDP_DENY" }
+        viPham:
+          type: array
+          description: "Chi tiết lỗi theo trường (nếu có)"
+          items:
+            type: object
+            properties:
+              truong: { type: string }
+              thongBao: { type: string }
+
+    # ---------- Hợp đồng DataGrid ----------
+    YeuCauLuoi:
+      type: object
+      description: >
+        Hợp đồng lưới chung (SD-02 §5.3). Server áp bộ lọc người dùng (whitelist, tham
+        số hoá) TRƯỚC, rồi AND DataScopeFilter của PDP SAU. Hỗ trợ hai kiểu phân trang:
+        cuộn vô tận (startRow/endRow) hoặc trang (trang/kichThuoc).
+      properties:
+        startRow: { type: integer, minimum: 0, description: "AG Grid server-side; dòng bắt đầu" }
+        endRow: { type: integer, minimum: 0, description: "AG Grid server-side; dòng kết thúc (loại trừ)" }
+        trang: { type: integer, minimum: 1, description: "Kiểu trang: số trang (1-based)" }
+        kichThuoc: { type: integer, minimum: 1, maximum: 200, description: "Kiểu trang: số dòng/trang" }
+        locModel:
+          type: object
+          description: "filterModel theo cột; khoá = tên cột (whitelist). Kết hợp các cột bằng AND."
+          additionalProperties: { $ref: '#/components/schemas/LocCot' }
+        sapModel:
+          type: array
+          description: "sortModel nhiều cột (ưu tiên theo thứ tự)"
+          items: { $ref: '#/components/schemas/SapCot' }
+        tuKhoa: { type: string, description: "Tra cứu nhanh bỏ dấu (áp trên cột *_kd ở máy chủ)" }
+      example:
+        startRow: 0
+        endRow: 50
+        locModel:
+          trang_thai: { loai: set, gia_tri: [DRAFT, IN_REVIEW] }
+          ten: { loai: text, toanTu: contains, gia_tri: "mong" }
+        sapModel:
+          - { cot: updated_at, chieu: desc }
+
+    LocCot:
+      type: object
+      description: >
+        Bộ lọc một cột. `loai` theo kiểu dữ liệu cột (text/number/date/set). Toán tử
+        phải nằm trong whitelist của cột (SD-04 §Whitelist) — ngoài whitelist → 400.
+        Có thể lồng điều kiện AND/OR trong một cột qua `dieuKien1`/`dieuKien2`/`noi`.
+      properties:
+        loai: { type: string, enum: [text, number, date, set], description: "Kiểu lọc" }
+        toanTu:
+          type: string
+          description: "Toán tử (whitelist theo loai). text: contains/equals/startsWith/endsWith; number/date: eq/ne/lt/le/gt/ge/inRange; set: in"
+          enum: [contains, notContains, equals, notEqual, startsWith, endsWith, eq, ne, lt, le, gt, ge, inRange, in]
+        gia_tri: { description: "Giá trị lọc (chuỗi/số/ngày ISO/mảng với set)" }
+        gia_tri_den: { description: "Giá trị thứ hai cho inRange" }
+        noi: { type: string, enum: [AND, OR], description: "Nối dieuKien1/dieuKien2 trong cùng cột" }
+        dieuKien1: { type: object }
+        dieuKien2: { type: object }
+
+    SapCot:
+      type: object
+      required: [cot, chieu]
+      properties:
+        cot: { type: string, description: "Tên cột (whitelist)" }
+        chieu: { type: string, enum: [asc, desc] }
+
+    KetQuaLuoi:
+      type: object
+      required: [rows, tongSo]
+      properties:
+        rows:
+          type: array
+          items: { type: object, additionalProperties: true }
+        tongSo: { type: integer, description: "Tổng số dòng trong phạm vi (sau DataScopeFilter)" }
+
+    KetQuaNhap:
+      type: object
+      properties:
+        tongDong: { type: integer }
+        soHopLe: { type: integer }
+        soLoi: { type: integer }
+        chayNen: { type: boolean, description: "true nếu đẩy chạy nền (tệp lớn)" }
+        tacVuId: { type: string }
+        loiTheoDong:
+          type: array
+          items:
+            type: object
+            properties:
+              dong: { type: integer }
+              cot: { type: string }
+              thongBao: { type: string }
+
+    KetQuaKiemTra:
+      type: object
+      properties:
+        hopLe: { type: boolean }
+        viPham:
+          type: array
+          items:
+            type: object
+            properties:
+              ma: { type: string }
+              thongBao: { type: string }
+
+    KetQuaKiemToan:
+      type: object
+      properties:
+        toanVen: { type: boolean }
+        soBanGhi: { type: integer }
+        viTriLech: { type: integer, nullable: true, description: "id bản ghi đầu tiên lệch băm (null nếu toàn vẹn)" }
+
+    # ---------- Xác thực ----------
+    YeuCauDangNhap:
+      type: object
+      required: [tenDangNhap, matKhau]
+      properties:
+        tenDangNhap: { type: string }
+        matKhau: { type: string, format: password }
+
+    KetQuaDangNhap:
+      type: object
+      properties:
+        trangThai: { type: string, enum: [DA_DANG_NHAP, CAN_OTP, CAN_2YT, GHI_DANH_2YT, PHAI_DOI_MK] }
+        canOTP: { type: boolean }
+        can2yt: { type: boolean, description: "Cần yếu tố thứ hai (TOTP/passkey) — admin + đăng nhập Internet (ADR-009 F-03)" }
+        phuongThuc2yt:
+          type: array
+          description: "Các phương thức 2FA đã ghi danh của tài khoản (để Web App chọn bước xác minh)"
+          items: { type: string, enum: [TOTP, PASSKEY, RECOVERY] }
+        ghiDanh2yt: { type: boolean, description: "Chính sách buộc 2FA nhưng tài khoản CHƯA ghi danh → điều hướng ghi danh" }
+        thachThuc: { type: string, description: "Mã thách thức ngắn hạn, gắn phiên, dùng ở bước /xac-thuc/2yt/xac-minh (không phải mã phiên)" }
+        phaiDoiMk: { type: boolean }
+        nguoiDung: { $ref: '#/components/schemas/NguoiDung' }
+
+    DanhTinhPhien:
+      type: object
+      properties:
+        nguoiDung: { $ref: '#/components/schemas/NguoiDung' }
+        csrfToken: { type: string }
+        quyen: { type: array, items: { type: string }, description: "Tập mã PERM.* hiệu lực (tóm tắt Lớp 1)" }
+
+    QuyenHieuLuc:
+      type: object
+      properties:
+        quyen: { type: array, items: { type: string }, description: "Union quyền Lớp 1" }
+        phamVi:
+          type: array
+          description: "Union phạm vi Lớp 2 đã phân giải"
+          items:
+            type: object
+            properties:
+              vaiTro: { type: string }
+              scopeType: { type: string }
+              scopeId: { type: integer, format: int64, nullable: true }
+              keThua: { type: boolean }
+
+    # ---------- Người dùng / nhóm ----------
+    NguoiDung:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        tenDangNhap: { type: string }
+        hoTen: { type: string }
+        email: { type: string, nullable: true }
+        loaiTk: { type: string, enum: [NOI_BO, DOI_TAC] }
+        active: { type: boolean }
+        biKhoa: { type: boolean }
+        phaiDoiMk: { type: boolean }
+        ngonNgu: { type: string, default: vi }
+
+    NguoiDungGhi:
+      type: object
+      required: [tenDangNhap, hoTen, loaiTk]
+      properties:
+        tenDangNhap: { type: string }
+        hoTen: { type: string }
+        email: { type: string, nullable: true }
+        loaiTk: { type: string, enum: [NOI_BO, DOI_TAC] }
+        active: { type: boolean, default: true }
+        ngonNgu: { type: string, default: vi }
+
+    Nhom:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        active: { type: boolean }
+    NhomGhi:
+      type: object
+      required: [ma, ten]
+      properties:
+        ma: { type: string }
+        ten: { type: string }
+        active: { type: boolean, default: true }
+
+    # ---------- Vai trò / quyền ----------
+    VaiTro:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        heThong: { type: boolean }
+        moTa: { type: string, nullable: true }
+        active: { type: boolean }
+    VaiTroGhi:
+      type: object
+      required: [ma, ten]
+      properties:
+        ma: { type: string }
+        ten: { type: string }
+        moTa: { type: string, nullable: true }
+        active: { type: boolean, default: true }
+    VaiTroChiTiet:
+      allOf:
+        - $ref: '#/components/schemas/VaiTro'
+        - type: object
+          properties:
+            quyen: { type: array, items: { type: string } }
+
+    MoTaQuyen:
+      type: object
+      description: Một mục trong registry quyền (các module tự khai báo).
+      properties:
+        ma: { type: string, example: "PERM.I.6.IMPORT_EXCEL" }
+        phanHe: { type: string, example: "I" }
+        nhom: { type: string, nullable: true }
+        thaoTac: { type: string, example: "IMPORT_EXCEL" }
+        moTa: { type: string }
+        module: { type: string }
+        loaiDoiTuong: { type: string, nullable: true, description: "Loại đối tượng áp Lớp 2 (DOCSET/DOC/PROJECT…); rỗng = không ràng buộc phạm vi" }
+        conKhaiBao: { type: boolean }
+
+    GanVaiTro:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        loaiChuThe: { type: string, enum: [USER, GROUP] }
+        nguoiDungId: { type: integer, format: int64, nullable: true }
+        nhomId: { type: integer, format: int64, nullable: true }
+        vaiTroId: { type: integer, format: int64 }
+        scopeType: { type: string, enum: [SYSTEM, ORG, PROJECT, FOLDER, DOCSET, DOC] }
+        scopeId: { type: integer, format: int64, nullable: true }
+        keThua: { type: boolean }
+    GanVaiTroGhi:
+      type: object
+      required: [loaiChuThe, vaiTroId, scopeType]
+      properties:
+        loaiChuThe: { type: string, enum: [USER, GROUP] }
+        nguoiDungId: { type: integer, format: int64, nullable: true, description: "Bắt buộc khi loaiChuThe=USER" }
+        nhomId: { type: integer, format: int64, nullable: true, description: "Bắt buộc khi loaiChuThe=GROUP" }
+        vaiTroId: { type: integer, format: int64 }
+        scopeType: { type: string, enum: [SYSTEM, ORG, PROJECT, FOLDER, DOCSET, DOC] }
+        scopeId: { type: integer, format: int64, nullable: true, description: "null khi SYSTEM; bắt buộc khi khác" }
+        keThua: { type: boolean, default: true }
+        hieuLucTu: { type: string, format: date, nullable: true }
+        hieuLucDen: { type: string, format: date, nullable: true }
+
+    # ---------- Tổ chức ----------
+    NutToChuc:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        loaiCapId: { type: integer, format: int64 }
+        chaId: { type: integer, format: int64, nullable: true }
+        duongDan: { type: string, description: "ltree (materialized path)" }
+        laPhapNhan: { type: boolean }
+        thuTu: { type: integer }
+        active: { type: boolean }
+    DonViGhi:
+      type: object
+      required: [ma, ten, loaiCapId]
+      properties:
+        ma: { type: string }
+        ten: { type: string }
+        loaiCapId: { type: integer, format: int64 }
+        chaId: { type: integer, format: int64, nullable: true }
+        laPhapNhan: { type: boolean, default: false }
+        thuTu: { type: integer, default: 0 }
+        active: { type: boolean, default: true }
+    LoaiCapToChuc:
+      type: object
+      required: [ma, ten, thuTuCap]
+      properties:
+        id: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        thuTuCap: { type: integer }
+        choLamGoc: { type: boolean, default: false }
+        active: { type: boolean, default: true }
+    ChucDanh:
+      type: object
+      required: [ma, ten]
+      properties:
+        id: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        loaiViTri: { type: string, enum: [TRUONG_DON_VI, PHO_DON_VI, TRUONG_PHONG, NHAN_VIEN, KHAC], default: KHAC }
+        active: { type: boolean, default: true }
+    Membership:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        nguoiDungId: { type: integer, format: int64 }
+        donViId: { type: integer, format: int64 }
+        chucDanhId: { type: integer, format: int64, nullable: true }
+        laChinh: { type: boolean }
+    MembershipGhi:
+      type: object
+      required: [nguoiDungId, donViId]
+      properties:
+        nguoiDungId: { type: integer, format: int64 }
+        donViId: { type: integer, format: int64 }
+        chucDanhId: { type: integer, format: int64, nullable: true }
+        laChinh: { type: boolean, default: false, description: "Đúng một nút chính/người (BR-18)" }
+
+    PhienLamViec:
+      type: object
+      properties:
+        nguoiDungId: { type: integer, format: int64 }
+        createdAt: { type: string, format: date-time }
+        lastSeenAt: { type: string, format: date-time }
+        ip: { type: string, nullable: true }
+        userAgent: { type: string, nullable: true }
+
+    # ---------- Dự án / thư mục / bộ hồ sơ / tài liệu ----------
+    DuAn:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        moTa: { type: string, nullable: true }
+        trangThai: { type: string, enum: [PREPARING, ACTIVE, PAUSED, CLOSED] }
+        donViId: { type: integer, format: int64, nullable: true }
+        choBinhLuan: { type: boolean }
+        batXacNhan: { type: boolean }
+    DuAnGhi:
+      type: object
+      required: [ma, ten]
+      properties:
+        ma: { type: string }
+        ten: { type: string }
+        moTa: { type: string, nullable: true }
+        donViId: { type: integer, format: int64, nullable: true }
+        mauCauTrucMa: { type: string, nullable: true, description: "Khởi tạo từ mẫu cấu trúc (VI.10)" }
+        saoChepTuDuAnId: { type: integer, format: int64, nullable: true, description: "Sao chép cấu trúc từ dự án khác (I.1.04)" }
+        choBinhLuan: { type: boolean, default: true }
+        batXacNhan: { type: boolean, default: true }
+
+    ThuMuc:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        duAnId: { type: integer, format: int64 }
+        chaId: { type: integer, format: int64, nullable: true }
+        duongDan: { type: string }
+        ten: { type: string }
+        thuTu: { type: integer }
+        keThuaQuyen: { type: boolean }
+    ThuMucGhi:
+      type: object
+      required: [duAnId, ten]
+      properties:
+        duAnId: { type: integer, format: int64 }
+        chaId: { type: integer, format: int64, nullable: true }
+        ten: { type: string }
+        thuTu: { type: integer, default: 0 }
+    ThuMucQuyen:
+      type: object
+      required: [loaiChuThe, chuThe, mucQuyen]
+      properties:
+        loaiChuThe: { type: string, enum: [USER, GROUP, ROLE] }
+        chuThe: { type: string, description: "id người dùng/nhóm hoặc mã vai trò dự án" }
+        mucQuyen: { type: string, enum: [NONE, VIEW, COMMENT, EDIT, MANAGE] }
+
+    BoHoSo:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        duAnId: { type: integer, format: int64 }
+        thuMucId: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        moTa: { type: string, nullable: true }
+        loaiHoSo: { type: string }
+        giaiDoan: { type: string }
+        boMon: { type: string }
+        trangThai: { type: string, enum: [DRAFT, IN_REVIEW, RETURNED, WAIT_ISSUE, ISSUED, REVOKED] }
+        revision: { type: integer }
+    BoHoSoGhi:
+      type: object
+      required: [duAnId, thuMucId, ma, ten, loaiHoSo, giaiDoan, boMon]
+      properties:
+        duAnId: { type: integer, format: int64 }
+        thuMucId: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        moTa: { type: string, nullable: true }
+        loaiHoSo: { type: string }
+        giaiDoan: { type: string }
+        boMon: { type: string }
+
+    TaiLieu:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        boHoSoId: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        loaiTaiLieu: { type: string }
+        phienBanHienTaiId: { type: integer, format: int64, nullable: true }
+        khoaBoi: { type: integer, format: int64, nullable: true }
+    TaiLieuGhi:
+      type: object
+      required: [boHoSoId, ma, ten, loaiTaiLieu]
+      properties:
+        boHoSoId: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        loaiTaiLieu: { type: string }
+        tepId: { type: integer, format: int64, nullable: true, description: "Tệp đã hoàn tất tải lên cho phiên bản đầu" }
+    PhienBanTaiLieu:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        taiLieuId: { type: integer, format: int64 }
+        soPhienBan: { type: integer }
+        revision: { type: integer }
+        tepId: { type: integer, format: int64 }
+        ghiChu: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    BatDauTaiLen:
+      type: object
+      required: [tenTep, dungLuong, kichThuocPhan]
+      properties:
+        tenTep: { type: string }
+        dungLuong: { type: integer, format: int64, description: "Tối đa 2 GB (REQ-21)" }
+        kichThuocPhan: { type: integer }
+        contentType: { type: string, description: "Chỉ GỢI Ý từ client; máy chủ KHÔNG tin, xác định loại thật bằng magic bytes khi hoàn tất (F-S2-06)" }
+    PhienTaiLen:
+      type: object
+      properties:
+        phienId: { type: string, format: uuid }
+        soPhan: { type: integer }
+
+    # ---------- Quy trình / phát hành ----------
+    TheHienQuyTrinh:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        boHoSoId: { type: integer, format: int64 }
+        quyTrinhId: { type: integer, format: int64, description: "id phiên bản ĐÃ GHIM (ADR-014)" }
+        vong: { type: integer }
+        trangThai: { type: string, enum: [RUNNING, RETURNED, APPROVED, WITHDRAWN] }
+        buocHienTai: { type: integer }
+        nguoiTrinhId: { type: integer, format: int64 }
+    NhiemVu:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        theHienId: { type: integer, format: int64 }
+        buocThuTu: { type: integer }
+        tenBuoc: { type: string }
+        cheDo: { type: string, enum: [ANY, ALL] }
+        nguoiXuLyId: { type: integer, format: int64 }
+        nguoiGocId: { type: integer, format: int64 }
+        trangThai: { type: string, enum: [OPEN, DONE, CANCELLED] }
+        ketLuan: { type: string, enum: [PASS, PASS_NOTE, RETURN], nullable: true }
+        hanXuLy: { type: string, format: date }
+    PhatHanh:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        soPhieu: { type: string, nullable: true }
+        boHoSoId: { type: integer, format: int64 }
+        duAnId: { type: integer, format: int64 }
+        theHienId: { type: integer, format: int64 }
+        revision: { type: integer }
+        mucDich: { type: string }
+        trangThai: { type: string, enum: [SCHEDULED, PROCESSING, EFFECTIVE, SUPERSEDED, REVOKED, CANCELLED] }
+        henLuc: { type: string, format: date-time, nullable: true }
+    PhatHanhGhi:
+      type: object
+      required: [boHoSoId, theHienId, mucDich, nguoiNhanIds]
+      properties:
+        boHoSoId: { type: integer, format: int64 }
+        theHienId: { type: integer, format: int64 }
+        mucDich: { type: string }
+        ghiChu: { type: string, nullable: true }
+        nguoiNhanIds: { type: array, items: { type: integer, format: int64 } }
+        henLuc: { type: string, format: date-time, nullable: true, description: "Có → hẹn giờ phát hành (SCHEDULE_RELEASE)" }
+
+    # ---------- Bình luận / ý kiến ----------
+    BinhLuan:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        taiLieuId: { type: integer, format: int64 }
+        phienBanId: { type: integer, format: int64 }
+        chaId: { type: integer, format: int64, nullable: true }
+        loai: { type: string, enum: [TEXT, PIN, AREA] }
+        noiDung: { type: string }
+        trichDan: { type: string, nullable: true }
+        neo: { type: object, nullable: true, additionalProperties: true }
+        phamVi: { type: string, enum: [INTERNAL, GROUP, ALL] }
+        trangThai: { type: string, enum: [OPEN, ANSWERED, CLOSED] }
+        nguoiTaoId: { type: integer, format: int64 }
+        createdAt: { type: string, format: date-time }
+    BinhLuanGhi:
+      type: object
+      required: [taiLieuId, phienBanId, loai, noiDung, phamVi]
+      properties:
+        taiLieuId: { type: integer, format: int64 }
+        phienBanId: { type: integer, format: int64 }
+        chaId: { type: integer, format: int64, nullable: true }
+        loai: { type: string, enum: [TEXT, PIN, AREA] }
+        noiDung: { type: string, maxLength: 4000 }
+        trichDan: { type: string, nullable: true }
+        neo: { type: object, nullable: true, additionalProperties: true }
+        phamVi: { type: string, enum: [INTERNAL, GROUP, ALL] }
+        nhacIds: { type: array, items: { type: integer, format: int64 }, description: "@ nhắc tên (II.6.04)" }
+        tepDinhKemIds: { type: array, items: { type: integer, format: int64 } }
+    YKienKiemTra:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        boHoSoId: { type: integer, format: int64 }
+        theHienId: { type: integer, format: int64 }
+        phienBanTaiLieuId: { type: integer, format: int64, nullable: true }
+        mucDo: { type: string, enum: [MUST_FIX, NOTE] }
+        noiDung: { type: string }
+        maKetQua: { type: string, nullable: true }
+        trangThai: { type: string, enum: [OPEN, ANSWERED, CLOSED] }
+        tuBinhLuanId: { type: integer, format: int64, nullable: true }
+    YKienGhi:
+      type: object
+      required: [boHoSoId, theHienId, mucDo, noiDung]
+      properties:
+        boHoSoId: { type: integer, format: int64 }
+        theHienId: { type: integer, format: int64 }
+        phienBanTaiLieuId: { type: integer, format: int64, nullable: true }
+        mucDo: { type: string, enum: [MUST_FIX, NOTE] }
+        noiDung: { type: string, maxLength: 4000 }
+        maKetQua: { type: string, nullable: true }
+        neo: { type: object, nullable: true, additionalProperties: true }
+
+    # ---------- Định nghĩa quy trình ----------
+    QuyTrinh:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        ma: { type: string }
+        ten: { type: string }
+        phienBan: { type: integer }
+        trangThai: { type: string, enum: [DRAFT, ACTIVE, INACTIVE] }
+        trinhLaiTu: { type: string, enum: [RETURNED_STEP, START] }
+    QuyTrinhGhi:
+      type: object
+      required: [ma, ten]
+      properties:
+        ma: { type: string }
+        ten: { type: string }
+        trinhLaiTu: { type: string, enum: [RETURNED_STEP, START], default: RETURNED_STEP }
+    QuyTrinhChiTiet:
+      allOf:
+        - $ref: '#/components/schemas/QuyTrinh'
+        - type: object
+          properties:
+            buoc: { type: array, items: { $ref: '#/components/schemas/BuocQuyTrinh' } }
+            chuyenTiep:
+              type: array
+              items:
+                type: object
+                properties:
+                  tuBuocId: { type: integer, format: int64, nullable: true }
+                  denBuocId: { type: integer, format: int64, nullable: true }
+                  ketQua: { type: string, enum: [PASS, RETURN] }
+    BuocQuyTrinh:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        quyTrinhId: { type: integer, format: int64 }
+        thuTu: { type: integer }
+        ten: { type: string }
+        loaiBuoc: { type: string, enum: [CHECK, APPROVE] }
+        cheDo: { type: string, enum: [ANY, ALL] }
+        hanNgay: { type: integer }
+        kieuPhanGiai: { type: string, enum: [ROLE, USER, ORG_POSITION, REL_TO_SUBMITTER, PROJECT_ORG] }
+        quyenMa: { type: string, nullable: true }
+    BuocQuyTrinhGhi:
+      type: object
+      required: [thuTu, ten, loaiBuoc, hanNgay, kieuPhanGiai]
+      properties:
+        thuTu: { type: integer }
+        ten: { type: string }
+        loaiBuoc: { type: string, enum: [CHECK, APPROVE] }
+        cheDo: { type: string, enum: [ANY, ALL], default: ANY }
+        hanNgay: { type: integer, minimum: 1 }
+        kieuPhanGiai: { type: string, enum: [ROLE, USER, ORG_POSITION, REL_TO_SUBMITTER, PROJECT_ORG] }
+        vaiTroDuAnId: { type: integer, format: int64, nullable: true, description: "khi kieu=ROLE" }
+        nguoiDungId: { type: integer, format: int64, nullable: true, description: "khi kieu=USER" }
+        chucDanhId: { type: integer, format: int64, nullable: true, description: "khi kieu=ORG_POSITION/REL/PROJECT_ORG" }
+        donViId: { type: integer, format: int64, nullable: true, description: "khi kieu=ORG_POSITION" }
+        quyenMa: { type: string, nullable: true, description: "PERM yêu cầu để xử lý bước" }
+        nguoiDuPhongId: { type: integer, format: int64, nullable: true, description: "Người dự phòng khi phân giải rỗng (E1)" }

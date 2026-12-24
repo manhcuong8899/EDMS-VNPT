@@ -1,15 +1,19 @@
-# Kết quả thử nghiệm đóng gói và bảo vệ mã nguồn
+# Kết quả thử nghiệm đóng gói và bảo vệ mã nguồn (vòng 1)
 
-Ngày thử: 24/12/2026. Máy thử: Linux x86_64, 4 nhân, 15 GB RAM. Mã thử nghiệm và lệnh đo ở thư mục `ma-nguon/`.
+Ngày thử: 24/12/2026. Máy thử: Linux x86_64, 4 nhân, 15 GB RAM. Mã thử nghiệm và lệnh đo ở thư mục `ma-nguon/`. Thử nghiệm bổ sung (vòng 2) ở `KQ-thu-nghiem-bo-sung.md`.
 
 Các bản cùng làm 4 việc: đọc bảng tham số từ PostgreSQL 16, kiểm tra một quy tắc phê duyệt, tạo PDF có chữ tiếng Việt, tạo và đọc lại tệp Excel. Riêng bản Java có thêm khung bảo mật, nhật ký vào CSDL và Flyway. Bản Go không đọc lại PDF bằng thư viện Go; chữ trong PDF được kiểm tra bằng `pdftotext`.
+
+**Lưu ý về hai ứng dụng thử không tương đương (khắc phục F-02 vòng 1):** bản Java có thêm Spring Security, nhật ký vào CSDL và Flyway; bản Go không có các phần này. Vì vậy số đo khởi động, bộ nhớ, kích thước tệp **không** so sánh ngang hàng tuyệt đối, chỉ cho thấy khác biệt bậc độ lớn. Chúng không được dùng làm căn cứ xếp hạng chính trong ADR-002.
+
+**SHA-256 (8 ký tự đầu) của các tệp chạy đã đo** (khắc phục F-14): `go-garble` = `c889d720`, `go-thuong` = `95298846`, `edms` (Java mã máy) = `b09f9244`. Nhật ký chạy, `go.mod`, `go.sum` và lệnh dựng lưu ở `ma-nguon/poc-go2/` (vòng 2); mã Java ở `ma-nguon/PocController.java.txt`.
 
 ## 1. Mức lộ mã nguồn
 
 | Bản đóng gói | Cách kiểm tra | Kết quả |
 |---|---|---|
-| Java 21 + Spring Boot 4.2.1, tệp JAR thường | Dịch ngược bằng Vineflower 1.11.1 (miễn phí) | Lấy lại gần như nguyên mã nguồn: tên lớp, tên hàm, điều kiện `if`, câu SQL, thông báo tiếng Việt |
-| Java biên dịch mã máy (GraalVM CE 25.0.2, cùng ứng dụng) | Tìm chuỗi trong tệp chạy | Không còn bytecode để dịch ngược về Java. Vẫn thấy tên lớp (`PocController` 14 lần, `vn.vnpt.edms` 60 lần), câu SQL, thông báo |
+| Java (chạy thực GraalVM CE 25.0.2) + Spring Boot 4.2.1, tệp JAR thường | Dịch ngược bằng Vineflower 1.11.1 (miễn phí) | Lấy lại gần như nguyên mã nguồn: tên lớp, tên hàm, điều kiện `if`, câu SQL, thông báo tiếng Việt |
+| Java biên dịch mã máy (GraalVM CE 25.0.2, cùng ứng dụng) | Tìm chuỗi trong tệp chạy (`tim.py` trên tệp `edms`, SHA-256 `b09f9244…`) | Không còn bytecode để dịch ngược về Java. Vẫn thấy tên lớp (`PocController` **31 lần**, `vn.vnpt.edms` 60 lần), câu SQL, thông báo |
 | Go 1.27.5 build thường, bỏ ký hiệu gỡ lỗi | Tìm chuỗi trong tệp chạy | Mã máy, nhưng còn tên hàm (`kiemTraPheDuyet`), thông báo |
 | Go 1.27.5 + garble (`-literals -tiny`) | Tìm chuỗi trong tệp chạy | Mã máy; không tìm thấy tên hàm, tên gói, thông báo tiếng Việt trong các chuỗi đã tìm |
 
