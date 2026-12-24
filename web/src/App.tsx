@@ -32,6 +32,21 @@ const NhatKyPage = lazy(() =>
   import('./pages/admin/NhatKyPage').then((m) => ({ default: m.NhatKyPage })),
 );
 
+// Hồ sơ / Dự án / Tài liệu — TÁCH MÃ THEO TUYẾN (AG Grid + pdf.js vào chunk riêng).
+const DuAnPage = lazy(() => import('./pages/hoso/DuAnPage').then((m) => ({ default: m.DuAnPage })));
+const DuAnChiTietPage = lazy(() =>
+  import('./pages/hoso/DuAnChiTietPage').then((m) => ({ default: m.DuAnChiTietPage })),
+);
+const BoHoSoPage = lazy(() =>
+  import('./pages/hoso/BoHoSoPage').then((m) => ({ default: m.BoHoSoPage })),
+);
+const TaiLieuPage = lazy(() =>
+  import('./pages/hoso/TaiLieuPage').then((m) => ({ default: m.TaiLieuPage })),
+);
+const TaiLieuChiTietPage = lazy(() =>
+  import('./pages/hoso/TaiLieuChiTietPage').then((m) => ({ default: m.TaiLieuChiTietPage })),
+);
+
 function KhiTai() {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
@@ -59,9 +74,46 @@ export default function App() {
               <Route path="/viec-cua-toi" element={<PlaceholderPage ten="Việc của tôi" />} />
               <Route path="/thong-bao" element={<PlaceholderPage ten="Thông báo" />} />
               <Route path="/ca-nhan" element={<PlaceholderPage ten="Thông tin cá nhân" />} />
-              <Route path="/ho-so/du-an" element={<PlaceholderPage ten="Dự án" />} />
-              <Route path="/ho-so/tai-lieu" element={<PlaceholderPage ten="Tài liệu" />} />
-              <Route path="/ho-so/bo-ho-so" element={<PlaceholderPage ten="Bộ hồ sơ" />} />
+              <Route
+                path="/ho-so/du-an"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <DuAnPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/ho-so/du-an/:id"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <DuAnChiTietPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/ho-so/tai-lieu"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <TaiLieuPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/ho-so/tai-lieu/:id"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <TaiLieuChiTietPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/ho-so/bo-ho-so"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <BoHoSoPage />
+                  </Suspense>
+                }
+              />
               <Route path="/quy-trinh/trinh-duyet" element={<PlaceholderPage ten="Trình & duyệt" />} />
               <Route path="/quy-trinh/phat-hanh" element={<PlaceholderPage ten="Phát hành" />} />
               <Route

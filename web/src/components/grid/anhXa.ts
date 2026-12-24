@@ -148,6 +148,15 @@ export function agSortToSapModel(colState: TrangThaiCotAg[] | null | undefined):
     .map((c) => ({ cot: c.colId, chieu: c.sort as 'asc' | 'desc' }));
 }
 
+/** Gộp bộ lọc CỐ ĐỊNH (vd phạm vi duAnId/thuMucId) đè lên locModel đã dựng từ lưới. */
+export function gopLocCoDinh(
+  loc: Record<string, LocCot>,
+  coDinh?: Record<string, LocCot>,
+): Record<string, LocCot> {
+  if (!coDinh) return loc;
+  return { ...loc, ...coDinh };
+}
+
 /** Gộp lọc theo cột (set) ngoài lưới vào locModel (vd các ô Select loại 'set'). */
 export function gopLocSet(
   loc: Record<string, LocCot>,

@@ -66,4 +66,57 @@ export const EP = {
   toChucXuat: '/api/to-chuc/xuat',
   toChucMau: '/api/to-chuc/mau',
   toChucNhap: '/api/to-chuc/nhap',
+
+  // --- Hồ sơ / Dự án / Tài liệu (I.*) — hoso/module.go (gốc, không tiền tố /api) ---
+  // Dự án (I.1).
+  daTraCuu: '/du-an/tra-cuu',
+  daXuat: '/du-an/xuat',
+  daTao: '/du-an',
+  daXem: (id: number) => `/du-an/${id}`,
+  daCapNhat: (id: number) => `/du-an/${id}`,
+  daTrangThai: (id: number) => `/du-an/${id}/trang-thai`,
+  daCayThuMuc: (id: number) => `/du-an/${id}/cay-thu-muc`,
+
+  // Thư mục (I.3/I.4).
+  thuMucTao: '/thu-muc',
+  thuMucSua: (id: number) => `/thu-muc/${id}`,
+  thuMucXoa: (id: number) => `/thu-muc/${id}`,
+  thuMucKeThua: (id: number) => `/thu-muc/${id}/ke-thua-quyen`,
+
+  // Bộ hồ sơ (I.5).
+  bhsTraCuu: '/bo-ho-so/tra-cuu',
+  bhsXuat: '/bo-ho-so/xuat',
+  bhsTao: '/bo-ho-so',
+  bhsXem: (id: number) => `/bo-ho-so/${id}`,
+  bhsCapNhat: (id: number) => `/bo-ho-so/${id}`,
+  bhsXoa: (id: number) => `/bo-ho-so/${id}`,
+
+  // Tài liệu (I.6/I.7).
+  tlTraCuu: '/tai-lieu/tra-cuu',
+  tlXuat: '/tai-lieu/xuat',
+  tlMau: '/tai-lieu/mau',
+  tlNhap: '/tai-lieu/nhap',
+  tlTao: '/tai-lieu',
+  tlXem: (id: number) => `/tai-lieu/${id}`,
+  tlCapNhat: (id: number) => `/tai-lieu/${id}`,
+  tlXoa: (id: number) => `/tai-lieu/${id}`,
+  tlPhienBan: (id: number) => `/tai-lieu/${id}/phien-ban`,
+  tlKhoa: (id: number) => `/tai-lieu/${id}/khoa`,
+  tlURLTai: (id: number) => `/tai-lieu/${id}/url-tai`,
+  tlTaiXuong: (id: number) => `/tai-lieu/${id}/tai-xuong`,
+
+  // --- Tệp: tải lên theo phần (tep/module.go, gốc) ---
+  tepBatDau: '/tai-len',
+  tepGuiPhan: (phienId: string, so: number) => `/tai-len/${phienId}/phan/${so}`,
+  tepHoanTat: (phienId: string) => `/tai-len/${phienId}/hoan-tat`,
+
+  // --- Bình luận & ý kiến (II.4/II.6) — binhluan/module.go (gốc) ---
+  blThem: (taiLieuId: number) => `/tai-lieu/${taiLieuId}/binh-luan`,
+  blDanhSach: (taiLieuId: number) => `/tai-lieu/${taiLieuId}/binh-luan`,
+  blStream: (taiLieuId: number) => `/tai-lieu/${taiLieuId}/binh-luan/stream`,
+  blSua: (id: number) => `/binh-luan/${id}`,
+  blXoa: (id: number) => `/binh-luan/${id}`,
+  blDongMo: (id: number) => `/binh-luan/${id}/dong-mo`,
+  ykThem: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/y-kien`,
+  ykDongMo: (id: number) => `/y-kien/${id}/dong-mo`,
 } as const;

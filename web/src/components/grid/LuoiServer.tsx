@@ -36,7 +36,14 @@ import {
 } from '../ui';
 import { api, ApiError } from '../../api/client';
 import { themeLuoi, localeLuoiVi } from './dangKyAgGrid';
-import { agFilterToLocModel, agSortToSapModel, gopLocSet, type LocCot, type YeuCauLuoi } from './anhXa';
+import {
+  agFilterToLocModel,
+  agSortToSapModel,
+  gopLocCoDinh,
+  gopLocSet,
+  type LocCot,
+  type YeuCauLuoi,
+} from './anhXa';
 
 export interface CotLuoi<T = Record<string, unknown>> {
   field: string;
@@ -68,6 +75,8 @@ export interface LuoiServerProps<T = Record<string, unknown>> {
   getRowId?: (row: T) => string;
   /** Đổi giá trị để buộc tải lại (vd sau khi tạo/sửa). */
   lamMoiToken?: unknown;
+  /** Bộ lọc CỐ ĐỊNH luôn áp (vd { thuMucId: {loai:'number',toanTu:'eq',gia_tri:5} }). */
+  locCoDinh?: Record<string, LocCot>;
   'aria-label'?: string;
 }
 
@@ -126,6 +135,7 @@ function LuoiServerBase<T extends object>(
     onRowClick,
     getRowId,
     lamMoiToken,
+    locCoDinh,
   } = props;
   const laDiDong = useLaDiDong();
   const gridApi = useRef<GridApi<T> | null>(null);
@@ -149,7 +159,10 @@ function LuoiServerBase<T extends object>(
     try {
       const locAg = agFilterToLocModel(gridApi.current?.getFilterModel() as Record<string, unknown> as never);
       const sap = agSortToSapModel(gridApi.current?.getColumnState() as never);
-      const locModel: Record<string, LocCot> = gopLocSet(locAg, locSet as Record<string, unknown[]>);
+      const locModel: Record<string, LocCot> = gopLocCoDinh(
+        gopLocSet(locAg, locSet as Record<string, unknown[]>),
+        locCoDinh,
+      );
       const yc: YeuCauLuoi = {
         trang,
         kichThuoc: coTrang,
@@ -168,7 +181,7 @@ function LuoiServerBase<T extends object>(
     } finally {
       setDangTai(false);
     }
-  }, [tracuu, trang, coTrang, tuKhoa, locSet]);
+  }, [tracuu, trang, coTrang, tuKhoa, locSet, locCoDinh]);
 
   useEffect(() => {
     void taiDuLieu();
@@ -227,7 +240,7 @@ function LuoiServerBase<T extends object>(
     try {
       const locAg = agFilterToLocModel(gridApi.current?.getFilterModel() as never);
       const sap = agSortToSapModel(gridApi.current?.getColumnState() as never);
-      const locModel = gopLocSet(locAg, locSet as Record<string, unknown[]>);
+      const locModel = gopLocCoDinh(gopLocSet(locAg, locSet as Record<string, unknown[]>), locCoDinh);
       const res = await fetch(
         (import.meta.env?.VITE_API_BASE_URL ?? '') + xuat,
         {
