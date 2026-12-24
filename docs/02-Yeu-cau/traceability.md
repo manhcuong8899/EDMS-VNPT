@@ -76,14 +76,14 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 | I.1.04 | I.1 | Khởi tạo dự án bằng cách sao chép cấu trúc | `PERM.I.1.CREATE_PROJECT` ; `PERM.I.1.UPDATE` | UC-I-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `du_an` |
 | I.1.05 | I.1 | Cập nhật thông tin dự án | `PERM.I.1.UPDATE` | UC-I-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `du_an` |
 | I.1.06 | I.1 | Chuyển trạng thái dự án | `PERM.I.1.CHANGE_STATE` | UC-I-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `du_an` |
-| I.1.07 | I.1 | Export danh sách dự án | `PERM.I.1.EXPORT_EXCEL` | UC-I-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `du_an` |
+| I.1.07 | I.1 | Export danh sách dự án | `PERM.I.1.EXPORT_EXCEL` | UC-I-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `POST /du-an/xuat` (`hoso/.../presentation/excel.go` `XuatDuAn`); `shared/excel`; `du_an` |
 | I.1.08 | I.1 | Cấu hình tuỳ chọn nghiệp vụ của dự án | `PERM.I.1.UPDATE` | UC-I-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `du_an` |
 | I.2.01 | I.2 | Tra cứu danh sách thành viên dự án | `PERM.I.2.VIEW` | UC-I-02; UC-GRID-01 | REQ-17 | SD-04 §5; `/du-an/{id}/thanh-vien*`; `thanh_vien_du_an`,`vai_tro_du_an` |
 | I.2.02 | I.2 | Thêm thành viên dự án | `PERM.I.2.CREATE` | UC-I-02 | REQ-17 | SD-04 §5; `/du-an/{id}/thanh-vien*`; `thanh_vien_du_an`,`vai_tro_du_an` |
 | I.2.03 | I.2 | Sửa vai trò thành viên dự án | `PERM.I.2.UPDATE` | UC-I-02 | REQ-17 | SD-04 §5; `/du-an/{id}/thanh-vien*`; `thanh_vien_du_an`,`vai_tro_du_an` |
 | I.2.04 | I.2 | Gỡ thành viên khỏi dự án | `PERM.I.2.DELETE` | UC-I-02 | REQ-17 | SD-04 §5; `/du-an/{id}/thanh-vien*`; `thanh_vien_du_an`,`vai_tro_du_an` |
-| I.2.05 | I.2 | Import thành viên dự án từ Excel | `PERM.I.2.IMPORT_EXCEL` | UC-I-02 | REQ-17 | SD-04 §5; `/du-an/{id}/thanh-vien*`; `thanh_vien_du_an`,`vai_tro_du_an` |
-| I.2.06 | I.2 | Export danh sách thành viên dự án | `PERM.I.2.EXPORT_EXCEL` | UC-I-02 | REQ-17 | SD-04 §5; `/du-an/{id}/thanh-vien*`; `thanh_vien_du_an`,`vai_tro_du_an` |
+| I.2.05 | I.2 | Import thành viên dự án từ Excel | `PERM.I.2.IMPORT_EXCEL` | UC-I-02 | REQ-17 | SD-04 §5; `GET /du-an/thanh-vien/mau`, `POST /du-an/{id}/thanh-vien/nhap?dryRun` (`hoso/.../presentation/excel.go` `NhapThanhVien`; `application/excelapp.go` `NhapThanhVien` kiểm dòng/FK + all-or-nothing; `infrastructure/repo_thanhvien.go`); `shared/excel`; `thanh_vien_du_an`,`vai_tro_du_an` |
+| I.2.06 | I.2 | Export danh sách thành viên dự án | `PERM.I.2.EXPORT_EXCEL` | UC-I-02 | REQ-17 | SD-04 §5; `GET /du-an/{id}/thanh-vien/xuat` (`hoso/.../presentation/excel.go` `XuatThanhVien` áp phạm vi PROJECT); `shared/excel`; `thanh_vien_du_an`,`vai_tro_du_an` |
 | I.3.01 | I.3 | Xem cây thư mục dự án | `PERM.I.3.VIEW` | UC-I-03 | REQ-18 | SD-04 §2.4(3); `/du-an/{id}/cay-thu-muc`,`/thu-muc*`; `thu_muc` |
 | I.3.02 | I.3 | Thêm thư mục | `PERM.I.3.CREATE` | UC-I-03 | REQ-18 | SD-04 §2.4(3); `/du-an/{id}/cay-thu-muc`,`/thu-muc*`; `thu_muc` |
 | I.3.03 | I.3 | Sửa thư mục | `PERM.I.3.UPDATE` | UC-I-03 | REQ-18 | SD-04 §2.4(3); `/du-an/{id}/cay-thu-muc`,`/thu-muc*`; `thu_muc` |
@@ -95,7 +95,7 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 | I.4.04 | I.4 | Ngắt / Khôi phục kế thừa quyền | `PERM.I.4.INHERIT_TOGGLE` | UC-I-04 | REQ-13 | SD-04 §5; `/thu-muc/{id}/quyen`,`.../ke-thua-quyen`; `thu_muc_quyen` |
 | I.4.05 | I.4 | Xem quyền hiệu lực của người dùng | `PERM.I.4.VIEW` | UC-I-04 | REQ-13 | SD-04 §5; `/thu-muc/{id}/quyen`,`.../ke-thua-quyen`; `thu_muc_quyen` |
 | I.5.01 | I.5 | Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá bộ hồ sơ | `PERM.I.5.VIEW` ; `PERM.I.5.CREATE` ; `PERM.I.5.UPDATE` ; `PERM.I.5.TOGGLE_ACTIVE` ; `PERM.I.5.DELETE` | UC-I-05; UC-GRID-01 | REQ-19 | SD-04 §2.4(2); `/bo-ho-so*`; `bo_ho_so` |
-| I.5.02 | I.5 | Export danh sách bộ hồ sơ | `PERM.I.5.EXPORT_EXCEL` | UC-I-05 | REQ-19 | SD-04 §2.4(2); `/bo-ho-so*`; `bo_ho_so` |
+| I.5.02 | I.5 | Export danh sách bộ hồ sơ | `PERM.I.5.EXPORT_EXCEL` | UC-I-05 | REQ-19 | SD-04 §2.4(2); `POST /bo-ho-so/xuat` (`hoso/.../presentation/excel.go` `XuatBoHoSo` áp lưới+phạm vi FOLDER); `shared/excel`; `bo_ho_so` |
 | I.5.03 | I.5 | Xem chi tiết bộ hồ sơ | `PERM.I.5.VIEW` | UC-I-05 | REQ-19 | SD-04 §2.4(2); `/bo-ho-so*`; `bo_ho_so` |
 | I.5.04 | I.5 | Cập nhật thông tin bộ hồ sơ | `PERM.I.5.UPDATE` | UC-I-05 | REQ-19 | SD-04 §2.4(2); `/bo-ho-so*`; `bo_ho_so` |
 | I.5.05 | I.5 | Quản lý nhóm con trong bộ hồ sơ | `PERM.I.5.MANAGE` | UC-I-05 | REQ-19 | SD-04 §2.4(2); `/bo-ho-so*`; `bo_ho_so` |
@@ -111,7 +111,7 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 | I.6.05 | I.6 | Tải phiên bản mới cho tài liệu | `PERM.I.6.UPLOAD` | UC-I-06 | REQ-21 | SD-04 §2.4(1),§3.2,§3.3; `/tai-lieu*`,`/tai-len*`,`/tep/{id}/url-tai`; `tai_lieu`,`phien_ban_tai_lieu`,`tep_luu_tru` |
 | I.6.06 | I.6 | Cập nhật thông tin tài liệu | `PERM.I.6.UPDATE` ; `PERM.I.6.PRINT` | UC-I-06 | REQ-21 | SD-04 §2.4(1),§3.2,§3.3; `/tai-lieu*`,`/tai-len*`,`/tep/{id}/url-tai`; `tai_lieu`,`phien_ban_tai_lieu`,`tep_luu_tru` |
 | I.6.07 | I.6 | Cập nhật thông tin tài liệu hàng loạt | `PERM.I.6.UPDATE` ; `PERM.I.6.PRINT` | UC-I-06 | REQ-21 | SD-04 §2.4(1),§3.2,§3.3; `/tai-lieu*`,`/tai-len*`,`/tep/{id}/url-tai`; `tai_lieu`,`phien_ban_tai_lieu`,`tep_luu_tru` |
-| I.6.08 | I.6 | Export / Import thông tin tài liệu bằng Excel | `PERM.I.6.IMPORT_EXCEL` ; `PERM.I.6.EXPORT_EXCEL` ; `PERM.I.6.PRINT` | UC-I-07 | REQ-26 | SD-04 §2.4(1),§3.2,§3.3; `/tai-lieu*`,`/tai-len*`,`/tep/{id}/url-tai`; `tai_lieu`,`phien_ban_tai_lieu`,`tep_luu_tru` |
+| I.6.08 | I.6 | Export / Import thông tin tài liệu bằng Excel | `PERM.I.6.IMPORT_EXCEL` ; `PERM.I.6.EXPORT_EXCEL` ; `PERM.I.6.PRINT` | UC-I-07 | REQ-26 | SD-04 §2.4(1),§3.2,§3.3; `POST /tai-lieu/xuat`, `GET /tai-lieu/mau`, `POST /tai-lieu/nhap?dryRun` (`hoso/.../presentation/excel.go`; `application/excelapp.go` `XuatTaiLieu`/`NhapTaiLieu` kiểm FK bộ hồ sơ + phạm vi FOLDER); `shared/excel` (escape injection); `tai_lieu`,`phien_ban_tai_lieu`,`tep_luu_tru` |
 | I.6.09 | I.6 | Khoá tài liệu để sửa (check-out) | `PERM.I.6.CHECKOUT` ; `PERM.I.6.UPDATE` | UC-I-08 | REQ-24 | SD-04 §2.4(1),§3.2,§3.3; `/tai-lieu*`,`/tai-len*`,`/tep/{id}/url-tai`; `tai_lieu`,`phien_ban_tai_lieu`,`tep_luu_tru` |
 | I.6.10 | I.6 | Trả tệp đã sửa (check-in) | `PERM.I.6.CHECKIN` ; `PERM.I.6.UPDATE` | UC-I-08 | REQ-24 | SD-04 §2.4(1),§3.2,§3.3; `/tai-lieu*`,`/tai-len*`,`/tep/{id}/url-tai`; `tai_lieu`,`phien_ban_tai_lieu`,`tep_luu_tru` |
 | I.6.11 | I.6 | Huỷ khoá / Buộc mở khoá tài liệu | `PERM.I.6.FORCE_UNLOCK` | UC-I-08 | REQ-24 | SD-04 §2.4(1),§3.2,§3.3; `/tai-lieu*`,`/tai-len*`,`/tep/{id}/url-tai`; `tai_lieu`,`phien_ban_tai_lieu`,`tep_luu_tru` |
@@ -189,7 +189,7 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 | III.3.03 | III.3 | Xác nhận đã nhận hồ sơ | `PERM.III.3.ACK_RECEIPT` | UC-III-03 | REQ-45 | SD-04 §5; `/phat-hanh/{id}/xac-nhan-nhan`; `phat_hanh_nguoi_nhan` |
 | III.4.01 | III.4 | Tra cứu sổ phát hành | `PERM.III.4.VIEW` | UC-III-04 | REQ-44 | SD-05 (sổ phát hành/in phiếu); `phat_hanh`,`phat_hanh_nguoi_nhan` |
 | III.4.02 | III.4 | Xem chi tiết phiếu phát hành | `PERM.III.4.VIEW` | UC-III-04 | REQ-44 | SD-05 (sổ phát hành/in phiếu); `phat_hanh`,`phat_hanh_nguoi_nhan` |
-| III.4.03 | III.4 | In phiếu phát hành / Export sổ phát hành | `PERM.III.4.EXPORT_EXCEL` ; `PERM.III.4.PRINT` | UC-III-04 | REQ-44 | SD-05 (sổ phát hành/in phiếu); `phat_hanh`,`phat_hanh_nguoi_nhan` |
+| III.4.03 | III.4 | In phiếu phát hành / Export sổ phát hành | `PERM.III.4.EXPORT_EXCEL` ; `PERM.III.4.PRINT` | UC-III-04 | REQ-44 | SD-05 (sổ phát hành/in phiếu); `POST /phat-hanh/xuat` (`phathanh/.../presentation/excel.go` `XuatSoPhatHanh` áp lưới+phạm vi FOLDER); `shared/excel`; `phat_hanh`,`phat_hanh_nguoi_nhan` |
 | III.4.04 | III.4 | Nhắc người nhận chưa xác nhận | `PERM.III.4.REMIND` | UC-III-04 | REQ-44 | SD-05 (sổ phát hành/in phiếu); `phat_hanh`,`phat_hanh_nguoi_nhan` |
 | IV.1.01 | IV.1 | Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá quy trình | `PERM.IV.1.VIEW` ; `PERM.IV.1.CREATE` ; `PERM.IV.1.UPDATE` ; `PERM.IV.1.TOGGLE_ACTIVE` ; `PERM.IV.1.DELETE` | UC-IV-01; UC-GRID-01 | REQ-46 | SD-04 §2.4(10),§5; `/quy-trinh*`,`.../kich-hoat`; `dinh_nghia_quy_trinh` |
 | IV.1.02 | IV.1 | Xem chi tiết quy trình | `PERM.IV.1.VIEW` | UC-IV-01 | REQ-46 | SD-04 §2.4(10),§5; `/quy-trinh*`,`.../kich-hoat`; `dinh_nghia_quy_trinh` |
@@ -250,7 +250,7 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 | VI.14.02 | VI.14 | Thêm mới đơn vị (nút, loại cấp, chức danh, membership) | `PERM.VI.14.CREATE` | UC-VI-07 | REQ-51 ; REQ-59 | SD-04 §2.4(6); `/to-chuc/*`; `don_vi_to_chuc`,`loai_cap_to_chuc`,`chuc_danh`,`nguoi_dung_don_vi` |
 | VI.14.03 | VI.14 | Sửa / Di chuyển đơn vị | `PERM.VI.14.UPDATE` | UC-VI-07 | REQ-51 ; REQ-59 ; REQ-63 | SD-04 §2.4(6); `/to-chuc/*`; `don_vi_to_chuc`,`loai_cap_to_chuc`,`chuc_danh`,`nguoi_dung_don_vi` |
 | VI.14.04 | VI.14 | Ngừng sử dụng / Xoá đơn vị | `PERM.VI.14.TOGGLE_ACTIVE` ; `PERM.VI.14.DELETE` | UC-VI-07 | REQ-51 ; REQ-63 | SD-04 §2.4(6); `/to-chuc/*`; `don_vi_to_chuc`,`loai_cap_to_chuc`,`chuc_danh`,`nguoi_dung_don_vi` |
-| VI.14.05 | VI.14 | Import / Export cơ cấu tổ chức | `PERM.VI.14.IMPORT_EXCEL` ; `PERM.VI.14.EXPORT_EXCEL` | UC-VI-07 | REQ-64 | SD-04 §2.4(6); `/to-chuc/*`; `don_vi_to_chuc`,`loai_cap_to_chuc`,`chuc_danh`,`nguoi_dung_don_vi` |
+| VI.14.05 | VI.14 | Import / Export cơ cấu tổ chức | `PERM.VI.14.IMPORT_EXCEL` ; `PERM.VI.14.EXPORT_EXCEL` | UC-VI-07 | REQ-64 | SD-04 §2.4(6); `GET /api/to-chuc/xuat`, `GET /api/to-chuc/mau`, `POST /api/to-chuc/nhap?dryRun` (`tochuc/.../presentation/excel.go`; `application/excelapp.go` `NhapDonVi` kiểm FK loại cấp/cha + phạm vi ORG, gốc chỉ AllowAll; `infrastructure/repo_excel.go` tính ltree); `shared/excel`; `don_vi_to_chuc`,`loai_cap_to_chuc`,`chuc_danh`,`nguoi_dung_don_vi` |
 | VI.15.01 | VI.15 | Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá định dạng tệp | `PERM.VI.15.VIEW` ; `PERM.VI.15.CREATE` ; `PERM.VI.15.UPDATE` ; `PERM.VI.15.TOGGLE_ACTIVE` ; `PERM.VI.15.DELETE` | UC-VI-08; UC-GRID-01 | REQ-48 | SD-05 (danh mục dùng chung · khuôn `.../tra-cuu`+CRUD+Excel); `danh_muc`/`tham_so`/`ngay_le` |
 | VI.15.02 | VI.15 | Import từ Excel, export danh sách định dạng tệp | `PERM.VI.15.IMPORT_EXCEL` ; `PERM.VI.15.EXPORT_EXCEL` | UC-VI-08 | REQ-48 | SD-05 (danh mục dùng chung · khuôn `.../tra-cuu`+CRUD+Excel); `danh_muc`/`tham_so`/`ngay_le` |
 | VI.16.01 | VI.16 | Tra cứu, thêm mới, cập nhật, ngừng sử dụng/kích hoạt lại, xoá trường thông tin mô tả | `PERM.VI.16.VIEW` ; `PERM.VI.16.CREATE` ; `PERM.VI.16.UPDATE` ; `PERM.VI.16.TOGGLE_ACTIVE` ; `PERM.VI.16.DELETE` | UC-VI-09; UC-GRID-01 | REQ-52 | SD-05 (danh mục dùng chung · khuôn `.../tra-cuu`+CRUD+Excel); `danh_muc`/`tham_so`/`ngay_le` |
@@ -268,7 +268,7 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 | VII.1.05 | VII.1 | Cập nhật tài khoản | `PERM.VII.1.UPDATE` | UC-VII-01 | REQ-04 | SD-04 §2.4(4),§3.3; `/nguoi-dung*`; `nguoi_dung` |
 | VII.1.06 | VII.1 | Kích hoạt / Vô hiệu hoá tài khoản | `PERM.VII.1.TOGGLE_ACCOUNT` | UC-VII-01 | REQ-04 | SD-04 §2.4(4),§3.3; `/nguoi-dung*`; `nguoi_dung` |
 | VII.1.07 | VII.1 | Đặt lại mật khẩu / Mở khoá tài khoản | `PERM.VII.1.RESET_PWD` | UC-VII-01 | REQ-04 | SD-04 §2.4(4),§3.3; `/nguoi-dung*`; `nguoi_dung` |
-| VII.1.08 | VII.1 | Import / Export tài khoản | `PERM.VII.1.IMPORT_EXCEL` ; `PERM.VII.1.EXPORT_EXCEL` | UC-VII-01 | REQ-04 | SD-04 §2.4(4),§3.3; `/nguoi-dung*`; `nguoi_dung` |
+| VII.1.08 | VII.1 | Import / Export tài khoản | `PERM.VII.1.IMPORT_EXCEL` ; `PERM.VII.1.EXPORT_EXCEL` | UC-VII-01 | REQ-04 | SD-04 §2.4(4),§3.3; `POST /nguoi-dung/xuat` (`taikhoan/.../presentation/excel.go` `XuatNguoiDung` áp lưới VII.1, không lộ hash/2FA); `shared/excel`; _Import tài khoản: DEV-03 (chưa hiện thực đợt này)_; `nguoi_dung` |
 | VII.2.01 | VII.2 | Tra cứu danh sách nhóm | `PERM.VII.2.VIEW` | UC-VII-02; UC-GRID-01 | REQ-08 | SD-04 §5; `/nhom*`,`/nhom/{id}/thanh-vien`; `nhom_nguoi_dung`,`nhom_thanh_vien` |
 | VII.2.02 | VII.2 | Thêm mới / Sửa nhóm | `PERM.VII.2.CREATE` ; `PERM.VII.2.UPDATE` | UC-VII-02 | REQ-08 | SD-04 §5; `/nhom*`,`/nhom/{id}/thanh-vien`; `nhom_nguoi_dung`,`nhom_thanh_vien` |
 | VII.2.03 | VII.2 | Xoá / Ngừng sử dụng nhóm | `PERM.VII.2.TOGGLE_ACTIVE` ; `PERM.VII.2.DELETE` | UC-VII-02 | REQ-08 | SD-04 §5; `/nhom*`,`/nhom/{id}/thanh-vien`; `nhom_nguoi_dung`,`nhom_thanh_vien` |

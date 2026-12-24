@@ -20,11 +20,12 @@ type Handler struct {
 	pdp  phanquyen.PDP
 	tep  application.TepGateway
 	khoa *baomat.Khoa
+	tv   application.ThanhVienRepo
 }
 
 // New tạo handler.
-func New(svc *application.Service, pdp phanquyen.PDP, tep application.TepGateway, khoa *baomat.Khoa) *Handler {
-	return &Handler{svc: svc, pdp: pdp, tep: tep, khoa: khoa}
+func New(svc *application.Service, pdp phanquyen.PDP, tep application.TepGateway, khoa *baomat.Khoa, tv application.ThanhVienRepo) *Handler {
+	return &Handler{svc: svc, pdp: pdp, tep: tep, khoa: khoa, tv: tv}
 }
 
 // ============================= DỰ ÁN (I.1) =============================

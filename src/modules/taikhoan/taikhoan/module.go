@@ -111,6 +111,7 @@ func (m *Module) DangKyHTTP(mux *http.ServeMux, pdp phanquyen.PDP) {
 
 	// Người dùng (VII.1).
 	mux.HandleFunc("POST /nguoi-dung/tra-cuu", h.TraCuuNguoiDung)
+	mux.HandleFunc("POST /nguoi-dung/xuat", h.XuatNguoiDung)
 	mux.HandleFunc("POST /nguoi-dung", h.TaoNguoiDung)
 	mux.HandleFunc("GET /nguoi-dung/{id}", h.XemNguoiDung)
 	mux.HandleFunc("PUT /nguoi-dung/{id}", h.CapNhatNguoiDung)

@@ -19,6 +19,7 @@ import (
 type Module struct {
 	svc    *application.Service
 	thuMuc *infrastructure.ThuMucRepo
+	tv     *infrastructure.ThanhVienRepo
 	khoa   *baomat.Khoa
 	tep    application.TepGateway
 }
@@ -30,8 +31,9 @@ func Moi(pool *pgxpool.Pool, tep application.TepGateway, khoa *baomat.Khoa) *Mod
 	thuMucRepo := infrastructure.NewThuMucRepo(pool)
 	boHoSoRepo := infrastructure.NewBoHoSoRepo(pool)
 	taiLieuRepo := infrastructure.NewTaiLieuRepo(pool)
+	tvRepo := infrastructure.NewThanhVienRepo(pool)
 	svc := application.New(duAnRepo, thuMucRepo, boHoSoRepo, taiLieuRepo, tep)
-	return &Module{svc: svc, thuMuc: thuMucRepo, khoa: khoa, tep: tep}
+	return &Module{svc: svc, thuMuc: thuMucRepo, tv: tvRepo, khoa: khoa, tep: tep}
 }
 
 // DuongDanThuMuc phân giải đường dẫn ltree thư mục theo id — thoả phanquyen.PhanGiaiThuMuc
@@ -48,6 +50,9 @@ func (m *Module) QuyenCuaModule() []phanquyen.MoTaQuyen {
 	return []phanquyen.MoTaQuyen{
 		// I.1 Dự án
 		q("PERM.I.1.VIEW", "I", "I.1", "VIEW", "Dự án — Xem / Tra cứu", "PROJECT"),
+		// I.2 Thành viên dự án (nhập/xuất Excel)
+		q("PERM.I.2.IMPORT_EXCEL", "I", "I.2", "IMPORT_EXCEL", "Thành viên dự án — Nhập Excel", "PROJECT"),
+		q("PERM.I.2.EXPORT_EXCEL", "I", "I.2", "EXPORT_EXCEL", "Thành viên dự án — Xuất Excel", "PROJECT"),
 		q("PERM.I.1.CREATE_PROJECT", "I", "I.1", "CREATE_PROJECT", "Dự án — Khởi tạo", "PROJECT"),
 		q("PERM.I.1.UPDATE", "I", "I.1", "UPDATE", "Dự án — Cập nhật", "PROJECT"),
 		q("PERM.I.1.CHANGE_STATE", "I", "I.1", "CHANGE_STATE", "Dự án — Chuyển trạng thái", "PROJECT"),
@@ -94,15 +99,21 @@ func (m *Module) QuyenCuaModule() []phanquyen.MoTaQuyen {
 
 // DangKyHTTP đăng ký endpoint của module vào mux (pdp lấy từ module phân quyền).
 func (m *Module) DangKyHTTP(mux *http.ServeMux, pdp phanquyen.PDP) {
-	h := presentation.New(m.svc, pdp, m.tep, m.khoa)
+	h := presentation.New(m.svc, pdp, m.tep, m.khoa, m.tv)
 
 	// Dự án (I.1).
 	mux.HandleFunc("POST /du-an/tra-cuu", h.TraCuuDuAn)
+	mux.HandleFunc("POST /du-an/xuat", h.XuatDuAn)
 	mux.HandleFunc("POST /du-an", h.TaoDuAn)
 	mux.HandleFunc("GET /du-an/{id}", h.XemDuAn)
 	mux.HandleFunc("PUT /du-an/{id}", h.CapNhatDuAn)
 	mux.HandleFunc("POST /du-an/{id}/trang-thai", h.DoiTrangThaiDuAn)
 	mux.HandleFunc("GET /du-an/{id}/cay-thu-muc", h.CayThuMuc)
+
+	// Thành viên dự án (I.2) — nhập/xuất Excel + tải mẫu.
+	mux.HandleFunc("GET /du-an/thanh-vien/mau", h.MauThanhVien)
+	mux.HandleFunc("GET /du-an/{id}/thanh-vien/xuat", h.XuatThanhVien)
+	mux.HandleFunc("POST /du-an/{id}/thanh-vien/nhap", h.NhapThanhVien)
 
 	// Thư mục (I.3/I.4).
 	mux.HandleFunc("POST /thu-muc", h.TaoThuMuc)
@@ -112,6 +123,7 @@ func (m *Module) DangKyHTTP(mux *http.ServeMux, pdp phanquyen.PDP) {
 
 	// Bộ hồ sơ (I.5).
 	mux.HandleFunc("POST /bo-ho-so/tra-cuu", h.TraCuuBoHoSo)
+	mux.HandleFunc("POST /bo-ho-so/xuat", h.XuatBoHoSo)
 	mux.HandleFunc("POST /bo-ho-so", h.TaoBoHoSo)
 	mux.HandleFunc("GET /bo-ho-so/{id}", h.XemBoHoSo)
 	mux.HandleFunc("PUT /bo-ho-so/{id}", h.CapNhatBoHoSo)
@@ -119,6 +131,9 @@ func (m *Module) DangKyHTTP(mux *http.ServeMux, pdp phanquyen.PDP) {
 
 	// Tài liệu (I.6/I.7).
 	mux.HandleFunc("POST /tai-lieu/tra-cuu", h.TraCuuTaiLieu)
+	mux.HandleFunc("POST /tai-lieu/xuat", h.XuatTaiLieu)
+	mux.HandleFunc("GET /tai-lieu/mau", h.MauTaiLieu)
+	mux.HandleFunc("POST /tai-lieu/nhap", h.NhapTaiLieu)
 	mux.HandleFunc("POST /tai-lieu", h.TaoTaiLieu)
 	mux.HandleFunc("GET /tai-lieu/{id}", h.XemTaiLieu)
 	mux.HandleFunc("PUT /tai-lieu/{id}", h.CapNhatTaiLieu)

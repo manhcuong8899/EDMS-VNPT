@@ -29,13 +29,14 @@ var LuoiDonVi = grid.LuoiDef{
 
 // Handler phục vụ /api/to-chuc/cay.
 type Handler struct {
-	svc *application.Service
-	pdp phanquyen.PDP
+	svc    *application.Service
+	pdp    phanquyen.PDP
+	dvRepo application.DonViExcelRepo
 }
 
 // New tạo handler.
-func New(svc *application.Service, pdp phanquyen.PDP) *Handler {
-	return &Handler{svc: svc, pdp: pdp}
+func New(svc *application.Service, pdp phanquyen.PDP, dvRepo application.DonViExcelRepo) *Handler {
+	return &Handler{svc: svc, pdp: pdp, dvRepo: dvRepo}
 }
 
 type nutDTO struct {

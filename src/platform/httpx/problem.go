@@ -77,3 +77,31 @@ func GhiJSON(w http.ResponseWriter, ma int, v any) {
 	w.WriteHeader(ma)
 	_ = json.NewEncoder(w).Encode(v)
 }
+
+// GhiXlsx ghi một tệp .xlsx (đã dựng sẵn) ra response dạng tải xuống với tên tệp an toàn.
+func GhiXlsx(w http.ResponseWriter, tenTep string, data []byte) {
+	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+	w.Header().Set("Content-Disposition", "attachment; filename=\""+tenTepAnToan(tenTep)+"\"")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
+}
+
+// tenTepAnToan loại ký tự nguy hiểm (CR/LF/quote/path) khỏi tên tệp header (chống header injection/path).
+func tenTepAnToan(s string) string {
+	if s == "" {
+		return "export.xlsx"
+	}
+	repl := func(r rune) rune {
+		switch r {
+		case '"', '\\', '/', '\r', '\n', 0:
+			return '_'
+		}
+		return r
+	}
+	out := ""
+	for _, r := range s {
+		out += string(repl(r))
+	}
+	return out
+}

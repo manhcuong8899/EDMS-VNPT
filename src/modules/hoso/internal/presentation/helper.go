@@ -81,6 +81,13 @@ func (h *Handler) dungLuoiPV(w http.ResponseWriter, r *http.Request, def grid.Lu
 	return kq, limit, offset, nil
 }
 
+// dungLuoiXuat dựng where/order (đã AND phạm vi Lớp 2) cho XUẤT Excel — KHÔNG phân trang,
+// nhưng vẫn ÁP ĐÚNG bộ lọc lưới hiện tại + DataScopeFilter (không bypass phân quyền).
+func (h *Handler) dungLuoiXuat(w http.ResponseWriter, r *http.Request, def grid.LuoiDef) (grid.KetQuaDung, error) {
+	kq, _, _, err := h.dungLuoiPV(w, r, def)
+	return kq, err
+}
+
 // kiemPhamVi kiểm một đối tượng cụ thể có nằm trong phạm vi (Lớp 2) của người dùng không —
 // dùng cho thao tác theo đối tượng (xem/sửa/xoá/tải xuống) để chống IDOR/BOLA.
 // objectType ∈ PROJECT/FOLDER/DOC; trả nil nếu được phép, PDPDeny nếu ngoài phạm vi.

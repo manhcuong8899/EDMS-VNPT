@@ -55,6 +55,7 @@ func (m *Module) DangKyHTTP(mux *http.ServeMux, pdp phanquyen.PDP) {
 	mux.HandleFunc("POST /phat-hanh/{id}/huy-hieu-luc", h.HuyHieuLuc)
 	mux.HandleFunc("POST /phat-hanh/{id}/xac-nhan", h.XacNhanDaNhan)
 	mux.HandleFunc("POST /phat-hanh/tra-cuu", h.TraSoPhatHanh)
+	mux.HandleFunc("POST /phat-hanh/xuat", h.XuatSoPhatHanh)
 }
 
 // DichVu trả service nội bộ (phục vụ kiểm thử tích hợp cùng gói kiểm thử).

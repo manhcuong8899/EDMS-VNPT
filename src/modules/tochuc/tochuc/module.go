@@ -16,13 +16,14 @@ import (
 
 // Module lắp ráp nội bộ module tổ chức và phơi cổng công khai.
 type Module struct {
-	svc *application.Service
+	svc  *application.Service
+	repo *infrastructure.OrgRepo
 }
 
 // Moi lắp ráp module tổ chức (constructor injection — DEV-01 §3).
 func Moi(pool *pgxpool.Pool) *Module {
 	repo := infrastructure.NewOrgRepo(pool)
-	return &Module{svc: application.New(repo)}
+	return &Module{svc: application.New(repo), repo: repo}
 }
 
 // DuongDanCacNut trả đường dẫn ltree (chuỗi) theo id nút — thoả phanquyen.PhanGiaiToChuc.
@@ -75,6 +76,9 @@ func (m *Module) QuyenCuaModule() []phanquyen.MoTaQuyen {
 
 // DangKyHTTP đăng ký endpoint của module vào mux (pdp lấy từ module phân quyền).
 func (m *Module) DangKyHTTP(mux *http.ServeMux, pdp phanquyen.PDP) {
-	h := presentation.New(m.svc, pdp)
+	h := presentation.New(m.svc, pdp, m.repo)
 	mux.HandleFunc("GET /api/to-chuc/cay", h.Cay)
+	mux.HandleFunc("GET /api/to-chuc/xuat", h.Xuat)
+	mux.HandleFunc("GET /api/to-chuc/mau", h.Mau)
+	mux.HandleFunc("POST /api/to-chuc/nhap", h.Nhap)
 }
