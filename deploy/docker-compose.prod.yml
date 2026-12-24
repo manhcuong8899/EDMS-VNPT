@@ -1,0 +1,81 @@
+# EDMS đợt 1 — ngăn xếp triển khai TEST (same-origin, HTTPS tự ký).
+# 3 dịch vụ: db (PostgreSQL) · app (Go + web/dist) · caddy (TLS + tĩnh + reverse proxy).
+#
+# Dùng:
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Biến cấu hình đọc từ tệp .env cùng thư mục (xem .env.sample).
+
+name: edms
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${EDMS_DB_USER}
+      POSTGRES_PASSWORD: ${EDMS_DB_PASSWORD}
+      POSTGRES_DB: ${EDMS_DB_NAME}
+      # Tắt truy cập trust ngoài localhost; chỉ mạng nội bộ compose dùng được.
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes:
+      - edms_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EDMS_DB_USER} -d ${EDMS_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: edms-app:test
+    environment:
+      EDMS_ENV: staging
+      EDMS_HTTP_ADDR: ":8090"
+      EDMS_DB_URL: "postgres://${EDMS_DB_USER}:${EDMS_DB_PASSWORD}@db:5432/${EDMS_DB_NAME}?sslmode=disable"
+      EDMS_HMAC_KEY: ${EDMS_HMAC_KEY}
+      EDMS_KEK: ${EDMS_KEK}
+      # Cookie __Host- BẮT BUỘC Secure (trình duyệt truy cập qua HTTPS của Caddy).
+      EDMS_COOKIE_SECURE: "true"
+      # Đứng sau 1 reverse proxy (Caddy) → lấy IP thật từ X-Forwarded-For.
+      EDMS_SO_PROXY_TIN_CAY: "1"
+      EDMS_HSTS: "false"
+      EDMS_TEP_DIR: /var/lib/edms/tep
+      EDMS_MIGRATION_DIR: /opt/edms/csdl
+      # Giới hạn tần suất — nới cho môi trường TEST (xem .env).
+      EDMS_RATE_RPS: ${EDMS_RATE_RPS}
+      EDMS_RATE_BURST: ${EDMS_RATE_BURST}
+      EDMS_RATE_AUTH_RPS: ${EDMS_RATE_AUTH_RPS}
+      EDMS_RATE_AUTH_BURST: ${EDMS_RATE_AUTH_BURST}
+    volumes:
+      - edms_tep:/var/lib/edms/tep
+      - edms_web:/opt/edms/web-share
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    environment:
+      EDMS_SERVER_ADDR: ${EDMS_SERVER_ADDR}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/etc/caddy/certs:ro
+      - edms_web:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  edms_db:
+  edms_tep:
+  edms_web:
+  caddy_data:
+  caddy_config:

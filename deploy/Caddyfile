@@ -1,0 +1,38 @@
+# Caddy — kết thúc HTTPS (chứng chỉ TỰ KÝ), phục vụ giao diện tĩnh same-origin
+# và chuyển tiếp API sang app:8090. Địa chỉ máy chủ lấy từ biến EDMS_SERVER_ADDR
+# (IP nội bộ hoặc tên miền). Dùng cho TEST.
+
+{
+	# Không quản lý chứng chỉ tự động (ta cấp chứng chỉ tự ký), tắt chuyển hướng tự sinh.
+	auto_https disable_redirects
+	admin off
+}
+
+# Cổng 80 → chuyển sang HTTPS.
+:80 {
+	redir https://{$EDMS_SERVER_ADDR}{uri} permanent
+}
+
+{$EDMS_SERVER_ADDR}:443 {
+	tls /etc/caddy/certs/edms.crt /etc/caddy/certs/edms.key
+	encode gzip
+
+	# Các tiền tố API nghiệp vụ (và /auth /xac-thuc /api /healthz) → máy chủ Go.
+	@api path /auth* /xac-thuc* /api* /healthz* /binh-luan* /bo-ho-so* /danh-muc* /du-an* /gan-vai-tro* /nguoi-dung* /nhat-ky* /nhiem-vu* /nhom* /phat-hanh* /phien-dang-nhap* /quy-trinh* /quyen* /tai-len* /tai-lieu* /tham-so* /thong-bao* /thu-muc* /uy-quyen* /vai-tro* /y-kien*
+	handle @api {
+		reverse_proxy app:8090
+	}
+
+	# Còn lại: giao diện tĩnh (SPA) + fallback /index.html.
+	handle {
+		header {
+			Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "no-referrer"
+			-Server
+		}
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}

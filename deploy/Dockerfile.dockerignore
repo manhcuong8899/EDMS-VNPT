@@ -1,0 +1,9 @@
+# Loại khỏi build context (BuildKit đọc tệp <dockerfile>.dockerignore).
+.git
+**/node_modules
+web/dist
+backend/target
+**/*.log
+deploy/certs/*.crt
+deploy/certs/*.key
+deploy/.env
