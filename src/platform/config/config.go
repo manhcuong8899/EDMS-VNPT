@@ -41,6 +41,15 @@ type CauHinh struct {
 	// SoProxyTinCay: số reverse proxy tin cậy phía trước (0 = không tin header, lấy RemoteAddr).
 	// >0: lấy IP thứ (n) từ phải trong X-Forwarded-For (chống giả mạo IP khi rate-limit).
 	SoProxyTinCay int
+
+	// --- File Storage Gateway (module tep) ---
+	// TepThuMucCucBo: thư mục gốc kho tệp cục bộ (mặc định/khi chưa cấu hình SeaweedFS).
+	TepThuMucCucBo string
+	// TepFilerURL: địa chỉ SeaweedFS filer (CẤU HÌNH MÁY CHỦ — chống SSRF). Rỗng = kho cục bộ.
+	TepFilerURL string
+	// TepTimeoutS, TepSoRetry: cho adapter SeaweedFS.
+	TepTimeoutS int
+	TepSoRetry  int
 }
 
 // Nap đọc cấu hình từ môi trường, áp mặc định an toàn cho phát triển.
@@ -63,6 +72,11 @@ func Nap() (CauHinh, error) {
 		RateAuthRPS:    envFloat("EDMS_RATE_AUTH_RPS", 1),
 		RateAuthBurst:  envInt("EDMS_RATE_AUTH_BURST", 5),
 		SoProxyTinCay:  envInt("EDMS_SO_PROXY_TIN_CAY", 0),
+
+		TepThuMucCucBo: env("EDMS_TEP_DIR", "/tmp/edms-tep"),
+		TepFilerURL:    env("EDMS_SEAWEED_FILER_URL", ""),
+		TepTimeoutS:    envInt("EDMS_TEP_TIMEOUT_S", 30),
+		TepSoRetry:     envInt("EDMS_TEP_RETRY", 2),
 	}
 	if c.DSN == "" {
 		host := env("EDMS_DB_HOST", "127.0.0.1")

@@ -16,8 +16,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"edms/src/modules/hethong/hethong"
+	"edms/src/modules/hoso/hoso"
 	"edms/src/modules/phanquyen/phanquyen"
 	"edms/src/modules/taikhoan/taikhoan"
+	"edms/src/modules/tep/tep"
 	"edms/src/modules/tochuc/tochuc"
 	"edms/src/platform/audit"
 	"edms/src/platform/baomat"
@@ -42,11 +44,18 @@ func dungMux(t *testing.T, pool *pgxpool.Pool) (*http.ServeMux, *taikhoan.Module
 	khoa := khoaIT()
 	tk := taikhoan.Moi(pool, khoa, taikhoan.CauHinh{LaDev: true, CookieSecure: false, PhatHanh: "EDMS"})
 	ht := hethong.Moi(pool, true)
+	tepMod, err := tep.Moi(pool, tep.CauHinh{ThuMucCucBo: t.TempDir()}, nil)
+	if err != nil {
+		t.Fatalf("lắp module tệp: %v", err)
+	}
+	hosoMod := hoso.Moi(pool, tepMod.DichVu(), khoa)
+	pqMod.DatPhanGiaiThuMuc(hosoMod)
 
 	reg := pqMod.Registry()
 	reg.DangKy(tochucMod)
 	reg.DangKy(tk)
 	reg.DangKy(ht)
+	reg.DangKy(hosoMod)
 	if _, _, err := reg.DongBo(ctx); err != nil {
 		t.Fatalf("đồng bộ quyền: %v", err)
 	}
@@ -59,6 +68,8 @@ func dungMux(t *testing.T, pool *pgxpool.Pool) (*http.ServeMux, *taikhoan.Module
 	pqMod.DangKyHTTP(mux, true)
 	tk.DangKyHTTP(mux, pdp)
 	ht.DangKyHTTP(mux, pdp)
+	tepMod.DangKyHTTP(mux, pdp)
+	hosoMod.DangKyHTTP(mux, pdp)
 	return mux, tk
 }
 

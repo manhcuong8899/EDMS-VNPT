@@ -33,6 +33,10 @@ func (m *Module) Registry() PermissionRegistry { return m.registry }
 // PDPCong trả cổng PDP.
 func (m *Module) PDPCong() PDP { return m.pdp }
 
+// DatPhanGiaiThuMuc gắn bộ phân giải đường dẫn thư mục cho phạm vi FOLDER/DOC (module hồ sơ
+// cung cấp ở bootstrap, sau khi đã lắp). Không gắn → FOLDER/DOC chỉ dựa trên grant PROJECT.
+func (m *Module) DatPhanGiaiThuMuc(tm PhanGiaiThuMuc) { m.pdp.DatPhanGiaiThuMuc(tm) }
+
 // DangKyHTTP đăng ký endpoint của module vào mux (lắp tay ở bootstrap).
 func (m *Module) DangKyHTTP(mux *http.ServeMux, laDev bool) {
 	h := presentation.New(m.registry, m.pdp, laDev)

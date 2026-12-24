@@ -14,12 +14,17 @@ import (
 type PDP struct {
 	ganRepo GanRepository
 	org     PhanGiaiToChuc
+	thuMuc  PhanGiaiThuMuc // tuỳ chọn: phân giải đường dẫn thư mục cho phạm vi FOLDER/DOC
 }
 
 // NewPDP tạo PDP.
 func NewPDP(ganRepo GanRepository, org PhanGiaiToChuc) *PDP {
 	return &PDP{ganRepo: ganRepo, org: org}
 }
+
+// DatPhanGiaiThuMuc gắn bộ phân giải đường dẫn thư mục (module hồ sơ cung cấp ở bootstrap).
+// Gọi sau khi lắp module hồ sơ để bật phạm vi FOLDER/DOC theo nhánh ltree thư mục.
+func (p *PDP) DatPhanGiaiThuMuc(tm PhanGiaiThuMuc) { p.thuMuc = tm }
 
 // khoaCacheGrant là khoá ctx cho BỘ NHỚ grant theo-yêu-cầu (m4).
 type khoaCacheGrant struct{}
@@ -190,10 +195,104 @@ func (p *PDP) BuildDataScopeFilter(ctx context.Context, objectType string) (doma
 	switch objectType {
 	case domain.ScopeOrg:
 		return p.filterORG(ctx, grants)
+	case domain.ScopeProject:
+		return p.filterPROJECT(ctx, grants)
+	case domain.ScopeFolder:
+		return p.filterFOLDER(ctx, grants)
+	case domain.ScopeDoc:
+		return p.filterDOC(ctx, grants)
 	default:
-		// Loại đối tượng chưa khai báo builder (đợt 1 chỉ ORG) → mặc định từ chối dòng.
+		// Loại đối tượng chưa khai báo builder → mặc định TỪ CHỐI dòng (an toàn).
 		return domain.DataScopeFilter{SQL: "false"}, nil
 	}
+}
+
+// idTheoLoai gom scope_id của các grant theo một scope_type.
+func idTheoLoai(grants []domain.GrantHieuLuc, loai string) []int64 {
+	var ids []int64
+	for _, g := range grants {
+		if g.Gan.ScopeType == loai && g.Gan.ScopeID != nil {
+			ids = append(ids, *g.Gan.ScopeID)
+		}
+	}
+	return ids
+}
+
+// filterPROJECT dựng phạm vi theo grant PROJECT: dự án lọt nếu id thuộc tập được cấp.
+// (du_an.id — lưới dự án FROM du_an). Mảng rỗng → không khớp dòng nào (từ chối).
+func (p *PDP) filterPROJECT(_ context.Context, grants []domain.GrantHieuLuc) (domain.DataScopeFilter, error) {
+	ids := idTheoLoai(grants, domain.ScopeProject)
+	if ids == nil {
+		ids = []int64{}
+	}
+	return domain.DataScopeFilter{
+		SQL:  "du_an.id = any($1::bigint[])",
+		Args: []any{ids},
+	}, nil
+}
+
+// pathsThuMuc phân giải đường dẫn ltree của các thư mục được cấp FOLDER (ke_thua / đúng nút).
+// Trả (keThua[], dungNut[]). Nếu chưa gắn PhanGiaiThuMuc → trả rỗng (chỉ dựa PROJECT).
+func (p *PDP) pathsThuMuc(ctx context.Context, grants []domain.GrantHieuLuc) (keThua, dungNut []string, err error) {
+	ids := idTheoLoai(grants, domain.ScopeFolder)
+	if len(ids) == 0 || p.thuMuc == nil {
+		return []string{}, []string{}, nil
+	}
+	paths, err := p.thuMuc.DuongDanThuMuc(ctx, ids)
+	if err != nil {
+		return nil, nil, err
+	}
+	keThua, dungNut = []string{}, []string{}
+	for _, g := range grants {
+		if g.Gan.ScopeType != domain.ScopeFolder || g.Gan.ScopeID == nil {
+			continue
+		}
+		pp, ok := paths[*g.Gan.ScopeID]
+		if !ok {
+			continue
+		}
+		if g.Gan.KeThua {
+			keThua = append(keThua, pp)
+		} else {
+			dungNut = append(dungNut, pp)
+		}
+	}
+	return keThua, dungNut, nil
+}
+
+// filterFOLDER dựng phạm vi cho lưới thư mục/bộ hồ sơ (FROM … thu_muc …): thư mục lọt nếu
+// thuộc dự án được cấp (thu_muc.du_an_id) HOẶC nằm trong nhánh FOLDER được cấp (thu_muc.duong_dan).
+func (p *PDP) filterFOLDER(ctx context.Context, grants []domain.GrantHieuLuc) (domain.DataScopeFilter, error) {
+	duAn := idTheoLoai(grants, domain.ScopeProject)
+	if duAn == nil {
+		duAn = []int64{}
+	}
+	keThua, dungNut, err := p.pathsThuMuc(ctx, grants)
+	if err != nil {
+		return domain.DataScopeFilter{}, err
+	}
+	return domain.DataScopeFilter{
+		SQL:  "(thu_muc.du_an_id = any($1::bigint[]) OR thu_muc.duong_dan <@ any($2::ltree[]) OR thu_muc.duong_dan = any($3::ltree[]))",
+		Args: []any{duAn, keThua, dungNut},
+	}, nil
+}
+
+// filterDOC dựng phạm vi cho lưới tài liệu (FROM tai_lieu JOIN bo_ho_so JOIN thu_muc): tài liệu
+// lọt nếu bộ hồ sơ thuộc dự án được cấp (bo_ho_so.du_an_id) HOẶC thư mục của bộ hồ sơ nằm trong
+// nhánh FOLDER được cấp (thu_muc.duong_dan). Grant DOCSET/DOC trực tiếp để ngỏ cho đợt sau.
+func (p *PDP) filterDOC(ctx context.Context, grants []domain.GrantHieuLuc) (domain.DataScopeFilter, error) {
+	duAn := idTheoLoai(grants, domain.ScopeProject)
+	if duAn == nil {
+		duAn = []int64{}
+	}
+	keThua, dungNut, err := p.pathsThuMuc(ctx, grants)
+	if err != nil {
+		return domain.DataScopeFilter{}, err
+	}
+	return domain.DataScopeFilter{
+		SQL:  "(bo_ho_so.du_an_id = any($1::bigint[]) OR thu_muc.duong_dan <@ any($2::ltree[]) OR thu_muc.duong_dan = any($3::ltree[]))",
+		Args: []any{duAn, keThua, dungNut},
+	}, nil
 }
 
 func (p *PDP) filterORG(ctx context.Context, grants []domain.GrantHieuLuc) (domain.DataScopeFilter, error) {

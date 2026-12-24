@@ -23,6 +23,7 @@ type (
 type (
 	KhaiBaoQuyen   = application.KhaiBaoQuyen
 	PhanGiaiToChuc = application.PhanGiaiToChuc
+	PhanGiaiThuMuc = application.PhanGiaiThuMuc
 )
 
 // PermissionRegistry — cổng công khai đồng bộ danh mục quyền.

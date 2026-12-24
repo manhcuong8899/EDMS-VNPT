@@ -16,6 +16,13 @@ type PhanGiaiToChuc interface {
 	DuongDanCacNut(ctx context.Context, ids []int64) (map[int64]string, error)
 }
 
+// PhanGiaiThuMuc — phần phụ thuộc thư mục mà PDP cần để dựng phạm vi FOLDER/DOC
+// (thoả bởi module hồ sơ). Trả đường dẫn ltree (chuỗi) của các thư mục theo id.
+// TUỲ CHỌN: nếu chưa gắn (nil), phạm vi FOLDER/DOC chỉ dựa trên grant PROJECT (an toàn: từ chối thêm).
+type PhanGiaiThuMuc interface {
+	DuongDanThuMuc(ctx context.Context, ids []int64) (map[int64]string, error)
+}
+
 // QuyenRepository — đồng bộ & tra cứu danh mục quyền (registry).
 type QuyenRepository interface {
 	// Upsert thêm/cập nhật danh mục quyền; trả số bản ghi MỚI thêm.

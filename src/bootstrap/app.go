@@ -6,12 +6,15 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"edms/src/modules/hethong/hethong"
+	"edms/src/modules/hoso/hoso"
 	"edms/src/modules/phanquyen/phanquyen"
 	"edms/src/modules/taikhoan/taikhoan"
+	"edms/src/modules/tep/tep"
 	"edms/src/modules/tochuc/tochuc"
 	"edms/src/platform/baomat"
 	"edms/src/platform/config"
@@ -52,11 +55,24 @@ func LapApp(ctx context.Context, cfg config.CauHinh, pool *pgxpool.Pool, log *sl
 	})
 	hethongMod := hethong.Moi(pool, cfg.LaDev())
 
+	// --- File Storage Gateway + hồ sơ/tài liệu ---
+	tepMod, err := tep.Moi(pool, tep.CauHinh{
+		ThuMucCucBo: cfg.TepThuMucCucBo, FilerURL: cfg.TepFilerURL,
+		Timeout: time.Duration(cfg.TepTimeoutS) * time.Second, SoRetry: cfg.TepSoRetry,
+	}, nil) // quet=nil → ClamAV chưa tích hợp (đánh dấu CHUA_QUET, không chặn cứng)
+	if err != nil {
+		return nil, err
+	}
+	hosoMod := hoso.Moi(pool, tepMod.DichVu(), khoa)
+	// Bật phạm vi FOLDER/DOC cho PDP bằng bộ phân giải đường dẫn thư mục của module hồ sơ.
+	pqMod.DatPhanGiaiThuMuc(hosoMod)
+
 	// --- Đăng ký + đồng bộ quyền của các module (REQ-09) ---
 	reg := pqMod.Registry()
 	reg.DangKy(tochucMod)
 	reg.DangKy(taikhoanMod)
 	reg.DangKy(hethongMod)
+	reg.DangKy(hosoMod)
 	if them, goBo, err := reg.DongBo(ctx); err != nil {
 		return nil, err
 	} else {
@@ -71,6 +87,8 @@ func LapApp(ctx context.Context, cfg config.CauHinh, pool *pgxpool.Pool, log *sl
 	pqMod.DangKyHTTP(mux, cfg.LaDev())
 	taikhoanMod.DangKyHTTP(mux, pdp)
 	hethongMod.DangKyHTTP(mux, pdp)
+	tepMod.DangKyHTTP(mux, pdp)
+	hosoMod.DangKyHTTP(mux, pdp)
 
 	// --- Security Middleware Platform: chuỗi 10 lớp dùng chung (secmw) ---
 	// Lớp 1 RequestID/Recovery, 2 Security Headers, 3 Size/Timeout, 4 Rate Limit,

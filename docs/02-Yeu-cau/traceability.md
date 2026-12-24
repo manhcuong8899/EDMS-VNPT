@@ -21,6 +21,27 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 > ATTT: `make security`, `.golangci.yml`. Kiểm thử: `src/platform/secmw/*_test.go`,
 > `src/tests/integration/security_it_test.go` (`TestSecMWChuoiNenTang`).
 
+> **File Storage Gateway (module `tep`, đợt 1 — REQ-21, SD-04 §3.2, ATTT-01):** cổng lưu trữ đối tượng tới
+> SeaweedFS + bảo mật File Upload/Path Traversal/SSRF. **Mã nguồn chính:** `src/modules/tep/` — `internal/domain/`
+> (`magic.go` nhận loại tệp thật bằng **magic bytes** đối chiếu danh sách trắng VI.15; `khoa.go` sinh/làm sạch
+> **khoá đối tượng chống path-traversal** từ uuid máy chủ; `ssrf.go` chặn IP nội bộ/metadata),
+> `internal/application/` (`gateway.go` phiên tải lên theo phần + SHA-256 + móc quét ClamAV; `ports.go`),
+> `internal/infrastructure/` (`store_local.go` kho cục bộ/test, `store_seaweed.go` adapter filer + timeout/retry,
+> `repo.go`, `thamso.go`), `internal/presentation/handler.go`, `tep/module.go`. Endpoint:
+> `/tai-len`, `/tai-len/{phienId}/phan/{so}`, `/tai-len/{phienId}/hoan-tat`. Bảng: `tep_luu_tru`, `phien_tai_len`.
+> Kiểm thử: `tep/internal/domain/domain_test.go`, `tep/internal/application/gateway_test.go`.
+
+> **Hồ sơ/Tài liệu (module `hoso`, đợt 1 — I.1/I.3/I.5/I.6/I.7):** dự án/thư mục(ltree)/bộ hồ sơ/tài liệu+phiên
+> bản, lưới DataGrid áp **DataScopeFilter DOC/FOLDER/PROJECT**, tải xuống **kiểm quyền máy chủ theo tài liệu** +
+> URL ký. **Mã nguồn chính:** `src/modules/hoso/` — `internal/domain/types.go`, `internal/application/`
+> (`service.go`, `ports.go`), `internal/infrastructure/` (`repo_duan.go`, `repo_thumuc.go`, `repo_bohoso.go`,
+> `repo_tailieu.go`, `helpers.go`), `internal/presentation/` (`handler.go`, `taixuong.go` URL ký + stream,
+> `grids.go`, `dto.go`, `helper.go`), `hoso/module.go`. Builder phạm vi DOC/FOLDER/PROJECT:
+> `src/modules/phanquyen/internal/application/pdp.go` (`filterPROJECT/filterFOLDER/filterDOC` + port
+> `PhanGiaiThuMuc`). Lắp tại `src/bootstrap/app.go`. Kiểm thử:
+> `src/modules/phanquyen/internal/application/pdp_datascope_test.go`,
+> `src/tests/integration/hoso_it_test.go` (`TestHoSoLuongChinhVaDataScope`).
+
 | Mã HS-02 | Nhóm | Chức năng | Mã quyền (BA-04) | Use Case (BA-02) | SRS/REQ | Thiết kế (SD-04/API · bảng) |
 |---|---|---|---|---|---|---|
 | I.1.01 | I.1 | Tra cứu danh sách dự án | `PERM.I.1.VIEW` | UC-I-01; UC-GRID-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `du_an` |
