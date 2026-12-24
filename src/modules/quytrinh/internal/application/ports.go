@@ -79,6 +79,7 @@ type ChiTietNhiemVu struct {
 	QuyTrinhID   int64
 	NguoiTrinhID int64
 	TheHienTT    string // trạng thái thể hiện (RUNNING…)
+	LoaiBuoc     string // loại bước (CHECK/APPROVE) — UI hiển thị nhãn hành động đúng
 }
 
 // Repo là cổng dữ liệu máy quy trình (hiện thực bằng pgx ở infrastructure).
@@ -118,4 +119,36 @@ type Repo interface {
 
 	// ---- Lưới ----
 	TraCuuNhiemVu(ctx context.Context, where, order string, args []any, limit, offset int) ([]map[string]any, int, error)
+
+	// ---- Đọc / sửa / gán định nghĩa (IV.1/IV.3) ----
+	// TraCuuDinhNghia tra danh sách định nghĩa qua lưới (where/order do grid dựng).
+	TraCuuDinhNghia(ctx context.Context, where, order string, args []any, limit, offset int) ([]map[string]any, int, error)
+	// TrangThaiDinhNghia trả trạng thái (DRAFT/ACTIVE/INACTIVE) của một định nghĩa.
+	TrangThaiDinhNghia(ctx context.Context, id int64) (string, error)
+	// SuaBuoc sửa một bước (chỉ cho bản DRAFT — kiểm ở service).
+	SuaBuoc(ctx context.Context, b domain.Buoc) error
+	// XoaBuoc xoá một bước thuộc định nghĩa (DRAFT).
+	XoaBuoc(ctx context.Context, quyTrinhID, buocID int64) error
+	// XoaChuyenTiep xoá một tuyến chuyển tiếp thuộc định nghĩa (DRAFT).
+	XoaChuyenTiep(ctx context.Context, quyTrinhID, chuyenTiepID int64) error
+	// NhanBanDinhNghia nhân bản một định nghĩa thành phiên bản mới DRAFT (giữ bất biến thể
+	// hiện đang chạy): sao chép bước + chuyển tiếp, trả id bản mới.
+	NhanBanDinhNghia(ctx context.Context, id int64, nk NhatKy) (int64, error)
+	// QuyTrinhHienHanh phân giải định nghĩa ACTIVE theo MÃ của một định nghĩa (bất kỳ phiên bản).
+	// GanQuyTrinhDuAn đặt quy trình mặc định cho dự án (IV.3).
+	GanQuyTrinhDuAn(ctx context.Context, duAnID, quyTrinhID int64, nk NhatKy) error
+	// GanQuyTrinhBo đặt quy trình cho bộ hồ sơ (IV.3).
+	GanQuyTrinhBo(ctx context.Context, boHoSoID, quyTrinhID int64, nk NhatKy) error
+	// DuAnTonTai / BoTonTai kiểm tồn tại trước khi gán.
+	DuAnTonTai(ctx context.Context, duAnID int64) (bool, error)
+	// TheHienTheoBo trả tiến trình các thể hiện của một bộ: trạng thái + bước hiện tại +
+	// nhiệm vụ (ai đang xử lý).
+	TheHienTheoBo(ctx context.Context, boHoSoID int64) ([]map[string]any, error)
+}
+
+// NhatKy mang thông tin phiên để ghi nhật ký thao tác cấu hình.
+type NhatKy struct {
+	NguoiDungID int64
+	TenDangNhap string
+	IP          string
 }

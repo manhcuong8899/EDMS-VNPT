@@ -74,9 +74,20 @@ func (m *Module) DangKyHTTP(mux *http.ServeMux, pdp phanquyen.PDP) {
 	h := presentation.New(m.svc, pdp)
 	// Cấu hình định nghĩa (IV).
 	mux.HandleFunc("POST /quy-trinh", h.TaoDinhNghia)
+	mux.HandleFunc("POST /quy-trinh/tra-cuu", h.DanhSachDinhNghia)
+	mux.HandleFunc("GET /quy-trinh/{id}", h.ChiTietDinhNghia)
 	mux.HandleFunc("POST /quy-trinh/{id}/buoc", h.ThemBuoc)
+	mux.HandleFunc("PUT /quy-trinh/{id}/buoc/{buocId}", h.SuaBuoc)
+	mux.HandleFunc("DELETE /quy-trinh/{id}/buoc/{buocId}", h.XoaBuoc)
 	mux.HandleFunc("POST /quy-trinh/{id}/chuyen-tiep", h.ThemChuyenTiep)
+	mux.HandleFunc("DELETE /quy-trinh/{id}/chuyen-tiep/{ctId}", h.XoaChuyenTiep)
+	mux.HandleFunc("POST /quy-trinh/{id}/phien-ban-moi", h.NhanBanDinhNghia)
 	mux.HandleFunc("POST /quy-trinh/{id}/kich-hoat", h.KichHoat)
+	// Gán quy trình cho dự án / bộ hồ sơ (IV.3).
+	mux.HandleFunc("PUT /du-an/{id}/quy-trinh", h.GanQuyTrinhDuAn)
+	mux.HandleFunc("PUT /bo-ho-so/{id}/quy-trinh", h.GanQuyTrinhBo)
+	// Theo dõi tiến trình thể hiện (II.2).
+	mux.HandleFunc("GET /bo-ho-so/{id}/the-hien", h.TienTrinhBo)
 	// Trình / xử lý (II).
 	mux.HandleFunc("POST /bo-ho-so/{id}/trinh", h.Trinh)
 	mux.HandleFunc("POST /bo-ho-so/{id}/trinh-lai", h.TrinhLai)

@@ -104,6 +104,9 @@ func (s *Service) ThemBuoc(ctx context.Context, b domain.Buoc) (int64, error) {
 	if b.HanNgay <= 0 {
 		return 0, errs.DuLieuSai("hạn ngày phải > 0")
 	}
+	if err := s.guardDraft(ctx, b.QuyTrinhID); err != nil {
+		return 0, err
+	}
 	return s.repo.TaoBuoc(ctx, b)
 }
 
@@ -111,6 +114,9 @@ func (s *Service) ThemBuoc(ctx context.Context, b domain.Buoc) (int64, error) {
 func (s *Service) ThemChuyenTiep(ctx context.Context, ct domain.ChuyenTiep) (int64, error) {
 	if ct.KetQua != domain.BuocPass && ct.KetQua != domain.BuocReturn {
 		return 0, errs.DuLieuSai("kết quả tuyến phải là PASS/RETURN")
+	}
+	if err := s.guardDraft(ctx, ct.QuyTrinhID); err != nil {
+		return 0, err
 	}
 	return s.repo.TaoChuyenTiep(ctx, ct)
 }

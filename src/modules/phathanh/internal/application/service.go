@@ -4,6 +4,7 @@ package application
 
 import (
 	"context"
+	"time"
 
 	"edms/src/modules/phathanh/internal/domain"
 	"edms/src/shared/errs"
@@ -45,6 +46,12 @@ type Repo interface {
 	XacNhanDaNhan(ctx context.Context, phatHanhID, nguoiDungID int64) error
 	BoTrongPhamVi(ctx context.Context, boHoSoID int64, pvSQL string, pvArgs []any) (bool, error)
 	TraSoPhatHanh(ctx context.Context, where, order string, args []any, limit, offset int) ([]map[string]any, int, error)
+	// HenPhatHanh tạo phiếu SCHEDULED + người nhận + đặt tác vụ nền (III.2.02).
+	HenPhatHanh(ctx context.Context, in YeuCauPhatHanh, soPhieu string, revision int, theHienID, duAnID int64, henLuc time.Time) (int64, error)
+	// HuyHen huỷ một phiếu SCHEDULED → CANCELLED (III.2.03).
+	HuyHen(ctx context.Context, phatHanhID, boi int64, ip, ten string) error
+	// PhatHanhChoToi tra danh sách phiếu phát hành có người nhận là người dùng (III.3.01).
+	PhatHanhChoToi(ctx context.Context, nguoiDungID int64, where, order string, args []any, limit, offset int) ([]map[string]any, int, error)
 }
 
 // Service điều phối phát hành.
@@ -105,6 +112,43 @@ func (s *Service) PhatHanhNgay(ctx context.Context, in YeuCauPhatHanh) (int64, e
 		}
 	}
 	return id, nil
+}
+
+// HenPhatHanh (III.2.02) hẹn giờ phát hành: tạo phiếu SCHEDULED + đặt tác vụ nền chạy lúc
+// henLuc. Kiểm điều kiện như phát hành ngay; henLuc phải ở tương lai.
+func (s *Service) HenPhatHanh(ctx context.Context, in YeuCauPhatHanh, henLuc time.Time) (int64, error) {
+	if !henLuc.After(time.Now()) {
+		return 0, errs.DuLieuSai("Thời điểm hẹn phải ở tương lai")
+	}
+	bo, err := s.repo.ThongTinBo(ctx, in.BoHoSoID)
+	if err != nil {
+		return 0, err
+	}
+	if bo == nil {
+		return 0, errs.KhongTimThay("Không tìm thấy bộ hồ sơ")
+	}
+	if ok, ly := domain.DuDieuKienPhatHanh(bo.TrangThai, bo.SoYKienMustFix); !ok {
+		return 0, errs.Moi("CHUA_DU_DIEU_KIEN", 409, ly)
+	}
+	if bo.TheHienID == 0 {
+		return 0, errs.Moi("CHUA_DUYET", 409, "Chưa có vòng trình được duyệt")
+	}
+	rev := bo.Revision + 1
+	soPhieu := "PH-" + bo.Ma + "-R" + itoa(rev)
+	if in.MucDich == "" {
+		in.MucDich = "PHAT_HANH"
+	}
+	return s.repo.HenPhatHanh(ctx, in, soPhieu, rev, bo.TheHienID, bo.DuAnID, henLuc)
+}
+
+// HuyHen (III.2.03) huỷ một phiếu SCHEDULED.
+func (s *Service) HuyHen(ctx context.Context, phatHanhID, boi int64, ip, ten string) error {
+	return s.repo.HuyHen(ctx, phatHanhID, boi, ip, ten)
+}
+
+// PhatHanhChoToi (III.3.01) tra danh sách phát hành cho tôi.
+func (s *Service) PhatHanhChoToi(ctx context.Context, nguoiDungID int64, where, order string, args []any, limit, offset int) ([]map[string]any, int, error) {
+	return s.repo.PhatHanhChoToi(ctx, nguoiDungID, where, order, args, limit, offset)
 }
 
 // HuyHieuLuc (III.2.05) huỷ hiệu lực một phiếu EFFECTIVE → REVOKED.

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"time"
 
 	"edms/src/modules/phanquyen/phanquyen"
 	"edms/src/modules/phathanh/internal/application"
@@ -147,6 +148,89 @@ func (h *Handler) TraSoPhatHanh(w http.ResponseWriter, r *http.Request) {
 	}
 	limit, offset := paging.GioiHan(yc.Trang, yc.KichThuoc)
 	rows, tong, err := h.svc.TraSoPhatHanh(r.Context(), kq.WhereSQL, kq.OrderSQL, kq.Args, limit, offset)
+	if err != nil {
+		httpx.GhiLoi(w, r, err)
+		return
+	}
+	httpx.GhiJSON(w, http.StatusOK, map[string]any{"rows": rows, "tongSo": tong})
+}
+
+// HenPhatHanh (III.2.02) hẹn giờ phát hành một bộ hồ sơ đã duyệt.
+func (h *Handler) HenPhatHanh(w http.ResponseWriter, r *http.Request) {
+	if !h.can(w, r, "PERM.III.2.SCHEDULE_RELEASE") {
+		return
+	}
+	boID, ok := idDuong(r)
+	if !ok {
+		httpx.GhiLoi(w, r, errs.DuLieuSai("id không hợp lệ"))
+		return
+	}
+	if err := h.kiemPhamViBo(r, boID); err != nil {
+		httpx.GhiLoi(w, r, err)
+		return
+	}
+	d, err := secmw.DocVaXacThuc[struct {
+		HenLuc      string  `json:"henLuc" validate:"required"`
+		MucDich     string  `json:"mucDich" validate:"omitempty,max=50"`
+		GhiChu      string  `json:"ghiChu" validate:"omitempty,max=2000"`
+		PhienBanIDs []int64 `json:"phienBanIds"`
+		NguoiNhan   []int64 `json:"nguoiNhan"`
+	}](r)
+	if err != nil {
+		httpx.GhiLoi(w, r, err)
+		return
+	}
+	henLuc, err := time.Parse(time.RFC3339, d.HenLuc)
+	if err != nil {
+		httpx.GhiLoi(w, r, errs.DuLieuSai("henLuc phải theo định dạng RFC3339"))
+		return
+	}
+	dt, _ := danhtinh.Tu(r.Context())
+	id, err := h.svc.HenPhatHanh(r.Context(), application.YeuCauPhatHanh{
+		BoHoSoID: boID, MucDich: d.MucDich, GhiChu: d.GhiChu, PhienBanIDs: d.PhienBanIDs,
+		NguoiNhan: d.NguoiNhan, CreatedBy: dt.NguoiDungID, IP: ip(r), TenDangNhap: dt.TenDangNhap,
+	}, henLuc)
+	if err != nil {
+		httpx.GhiLoi(w, r, err)
+		return
+	}
+	httpx.GhiJSON(w, http.StatusCreated, map[string]any{"id": id})
+}
+
+// HuyHen (III.2.03) huỷ một phiếu đã hẹn giờ (SCHEDULED).
+func (h *Handler) HuyHen(w http.ResponseWriter, r *http.Request) {
+	if !h.can(w, r, "PERM.III.2.CANCEL_SCHEDULE") {
+		return
+	}
+	id, ok := idDuong(r)
+	if !ok {
+		httpx.GhiLoi(w, r, errs.DuLieuSai("id không hợp lệ"))
+		return
+	}
+	dt, _ := danhtinh.Tu(r.Context())
+	if err := h.svc.HuyHen(r.Context(), id, dt.NguoiDungID, ip(r), dt.TenDangNhap); err != nil {
+		httpx.GhiLoi(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// PhatHanhChoToi (III.3.01) tra danh sách phiếu phát hành cho người dùng hiện tại.
+func (h *Handler) PhatHanhChoToi(w http.ResponseWriter, r *http.Request) {
+	if !h.can(w, r, "PERM.III.3.VIEW") {
+		return
+	}
+	var yc grid.YeuCauLuoi
+	_ = docJSON(r, &yc)
+	// Phạm vi CÁ NHÂN áp ở repo (nguoi_dung_id = phiên). Lưới chỉ dựng where/order whitelist.
+	kq, err := grid.Dung(yc, LuoiPhatHanhChoToi, &grid.MenhDePhamVi{AllowAll: true})
+	if err != nil {
+		httpx.GhiLoi(w, r, err)
+		return
+	}
+	limit, offset := paging.GioiHan(yc.Trang, yc.KichThuoc)
+	dt, _ := danhtinh.Tu(r.Context())
+	rows, tong, err := h.svc.PhatHanhChoToi(r.Context(), dt.NguoiDungID, kq.WhereSQL, kq.OrderSQL, kq.Args, limit, offset)
 	if err != nil {
 		httpx.GhiLoi(w, r, err)
 		return

@@ -9,8 +9,16 @@ import (
 
 // repoGia là fake OrgRepository cho unit test (không cần CSDL).
 type repoGia struct {
-	duongDan map[int64]domain.Ltree
-	nguoiNut map[int64][]int64
+	duongDan     map[int64]domain.Ltree
+	nguoiNut     map[int64][]int64
+	maTon        bool
+	loaiCapThieu bool
+	ngoaiPV      map[int64]bool // id → true nếu NGOÀI phạm vi
+	rangBuoc     bool
+	taoGhi       *DonViGhiMoi
+	capNhat      bool
+	diChuyen     bool
+	active       *bool
 }
 
 func (r *repoGia) TimNut(ctx context.Context, id int64) (*domain.DonViToChuc, error) {
@@ -42,6 +50,43 @@ func (r *repoGia) NguoiTheoLoaiViTriTrenNhanh(ctx context.Context, dd domain.Ltr
 }
 func (r *repoGia) NguoiTaiNut(ctx context.Context, donViID int64, chucDanhID *int64) ([]int64, error) {
 	return r.nguoiNut[donViID], nil
+}
+
+// ---- CRUD stubs (cây tổ chức) ----
+func (r *repoGia) MaTonTai(ctx context.Context, ma string) (bool, error) { return r.maTon, nil }
+func (r *repoGia) MaTonTaiTruID(ctx context.Context, ma string, truID int64) (bool, error) {
+	return r.maTon, nil
+}
+func (r *repoGia) LoaiCapTonTai(ctx context.Context, loaiCapID int64) (bool, error) {
+	if r.loaiCapThieu {
+		return false, nil
+	}
+	return true, nil
+}
+func (r *repoGia) NutTrongPhamVi(ctx context.Context, id int64, pvSQL string, pvArgs []any) (bool, error) {
+	if r.ngoaiPV == nil {
+		return true, nil
+	}
+	return !r.ngoaiPV[id], nil
+}
+func (r *repoGia) TaoNut(ctx context.Context, g DonViGhiMoi, nk NhatKy) (int64, error) {
+	r.taoGhi = &g
+	return 42, nil
+}
+func (r *repoGia) CapNhatNut(ctx context.Context, id int64, ten, ma string, loaiCapID int64, nk NhatKy) error {
+	r.capNhat = true
+	return nil
+}
+func (r *repoGia) DiChuyenNhanh(ctx context.Context, id, chaMoiID int64, dnNut, dnCha domain.Ltree, nk NhatKy) error {
+	r.diChuyen = true
+	return nil
+}
+func (r *repoGia) DoiActive(ctx context.Context, id int64, active bool, nk NhatKy) error {
+	r.active = &active
+	return nil
+}
+func (r *repoGia) CoRangBuoc(ctx context.Context, dd domain.Ltree) (bool, error) {
+	return r.rangBuoc, nil
 }
 
 func TestNhanhHieuLucUnionVaKhongTrung(t *testing.T) {

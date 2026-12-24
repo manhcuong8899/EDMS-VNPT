@@ -226,6 +226,7 @@ func (h *Handler) MoNhiemVu(w http.ResponseWriter, r *http.Request) {
 	httpx.GhiJSON(w, http.StatusOK, map[string]any{
 		"id": ct.NhiemVu.ID, "tenBuoc": ct.NhiemVu.TenBuoc, "trangThai": ct.NhiemVu.TrangThai,
 		"boHoSoId": ct.BoHoSoID, "theHienId": ct.NhiemVu.TheHienID,
+		"loaiBuoc": ct.LoaiBuoc, "cheDo": ct.NhiemVu.CheDo, "buocThuTu": ct.NhiemVu.BuocThuTu,
 	})
 }
 

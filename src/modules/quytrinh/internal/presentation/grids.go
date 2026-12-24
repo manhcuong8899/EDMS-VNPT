@@ -16,3 +16,16 @@ var LuoiNhiemVu = grid.LuoiDef{
 	},
 	MacDinhSap: []grid.SapCot{{Cot: "hanXuLy", Chieu: "asc"}},
 }
+
+// LuoiDinhNghia whitelist cột cho lưới danh sách định nghĩa quy trình (IV.1). Không phạm vi
+// dữ liệu riêng (danh mục cấu hình toàn hệ) — kiểm quyền PERM ở handler.
+var LuoiDinhNghia = grid.LuoiDef{
+	Bang: "dinh_nghia_quy_trinh",
+	Cols: map[string]grid.CotDef{
+		"ma":        {Col: "dinh_nghia_quy_trinh.ma", Loai: "text", Ops: []string{"contains", "equals", "startsWith"}},
+		"ten":       {Col: "dinh_nghia_quy_trinh.ten", Loai: "text", Ops: []string{"contains", "equals"}},
+		"trangThai": {Col: "dinh_nghia_quy_trinh.trang_thai", Loai: "set", Ops: []string{"in"}},
+		"phienBan":  {Col: "dinh_nghia_quy_trinh.phien_ban", Loai: "number", Ops: []string{"eq", "ge", "le"}},
+	},
+	MacDinhSap: []grid.SapCot{{Cot: "ma", Chieu: "asc"}},
+}

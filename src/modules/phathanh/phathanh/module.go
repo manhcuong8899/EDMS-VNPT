@@ -52,8 +52,12 @@ func (m *Module) DangKyHTTP(mux *http.ServeMux, pdp phanquyen.PDP) {
 	h := presentation.New(m.svc, pdp)
 	mux.HandleFunc("POST /bo-ho-so/{id}/kiem-dieu-kien-phat-hanh", h.KiemDieuKien)
 	mux.HandleFunc("POST /bo-ho-so/{id}/phat-hanh", h.PhatHanh)
+	mux.HandleFunc("POST /bo-ho-so/{id}/hen-phat-hanh", h.HenPhatHanh)
+	mux.HandleFunc("POST /phat-hanh/{id}/huy-hen", h.HuyHen)
 	mux.HandleFunc("POST /phat-hanh/{id}/huy-hieu-luc", h.HuyHieuLuc)
 	mux.HandleFunc("POST /phat-hanh/{id}/xac-nhan", h.XacNhanDaNhan)
+	mux.HandleFunc("POST /phat-hanh/{id}/xac-nhan-nhan", h.XacNhanDaNhan)
+	mux.HandleFunc("POST /phat-hanh/cho-toi/tra-cuu", h.PhatHanhChoToi)
 	mux.HandleFunc("POST /phat-hanh/tra-cuu", h.TraSoPhatHanh)
 	mux.HandleFunc("POST /phat-hanh/xuat", h.XuatSoPhatHanh)
 }

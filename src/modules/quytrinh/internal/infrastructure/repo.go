@@ -42,8 +42,8 @@ func (r *Repo) TaoDinhNghia(ctx context.Context, ma, ten, trinhLaiTu string) (in
 	var id int64
 	err := r.pool.QueryRow(ctx, `
 		insert into dinh_nghia_quy_trinh(ma, ten, phien_ban, trang_thai, trinh_lai_tu)
-		values($1,$2,
-			(select coalesce(max(phien_ban),0)+1 from dinh_nghia_quy_trinh where ma=$1),
+		values($1::text,$2,
+			(select coalesce(max(phien_ban),0)+1 from dinh_nghia_quy_trinh where ma=$1::text),
 			'DRAFT',$3)
 		returning id`, ma, ten, trinhLaiTu).Scan(&id)
 	return id, err
@@ -277,11 +277,13 @@ func (r *Repo) ChiTietNhiemVu(ctx context.Context, nhiemVuID int64) (*applicatio
 	var ct application.ChiTietNhiemVu
 	var nv domain.NhiemVu
 	nv.ID = nhiemVuID
+	var loaiBuoc *string
 	err := r.pool.QueryRow(ctx, `
 		select n.the_hien_id, n.buoc_thu_tu, n.ten_buoc, n.che_do, n.nguoi_xu_ly_id, n.nguoi_goc_id,
 			n.trang_thai, n.ket_luan,
 			t.bo_ho_so_id, t.quy_trinh_id, t.nguoi_trinh_id, t.trang_thai,
-			b.du_an_id, d.don_vi_id
+			b.du_an_id, d.don_vi_id,
+			(select bq.loai_buoc from buoc_quy_trinh bq where bq.quy_trinh_id=t.quy_trinh_id and bq.thu_tu=n.buoc_thu_tu)
 		from nhiem_vu n
 		join the_hien_quy_trinh t on t.id = n.the_hien_id
 		join bo_ho_so b on b.id = t.bo_ho_so_id
@@ -290,12 +292,15 @@ func (r *Repo) ChiTietNhiemVu(ctx context.Context, nhiemVuID int64) (*applicatio
 		Scan(&nv.TheHienID, &nv.BuocThuTu, &nv.TenBuoc, &nv.CheDo, &nv.NguoiXuLyID, &nv.NguoiGocID,
 			&nv.TrangThai, &nv.KetLuan,
 			&ct.BoHoSoID, &ct.QuyTrinhID, &ct.NguoiTrinhID, &ct.TheHienTT,
-			&ct.DuAnID, &ct.DuAnDonViID)
+			&ct.DuAnID, &ct.DuAnDonViID, &loaiBuoc)
 	if err == pgx.ErrNoRows {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
+	}
+	if loaiBuoc != nil {
+		ct.LoaiBuoc = *loaiBuoc
 	}
 	ct.NhiemVu = nv
 	return &ct, nil

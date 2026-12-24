@@ -26,6 +26,9 @@ func Moi(pool *pgxpool.Pool) *Module {
 	return &Module{svc: application.New(repo), repo: repo}
 }
 
+// DichVu trả service nội bộ (phục vụ kiểm thử tích hợp cùng gói kiểm thử).
+func (m *Module) DichVu() *application.Service { return m.svc }
+
 // DuongDanCacNut trả đường dẫn ltree (chuỗi) theo id nút — thoả phanquyen.PhanGiaiToChuc.
 // Kiểu trung lập (string) để không rò domain tochuc sang phân quyền.
 func (m *Module) DuongDanCacNut(ctx context.Context, ids []int64) (map[int64]string, error) {
@@ -81,4 +84,9 @@ func (m *Module) DangKyHTTP(mux *http.ServeMux, pdp phanquyen.PDP) {
 	mux.HandleFunc("GET /api/to-chuc/xuat", h.Xuat)
 	mux.HandleFunc("GET /api/to-chuc/mau", h.Mau)
 	mux.HandleFunc("POST /api/to-chuc/nhap", h.Nhap)
+	// CRUD trực tiếp cây tổ chức (VI.14.02/03/04).
+	mux.HandleFunc("POST /api/to-chuc", h.Tao)
+	mux.HandleFunc("PUT /api/to-chuc/{id}", h.Sua)
+	mux.HandleFunc("POST /api/to-chuc/{id}/di-chuyen", h.DiChuyen)
+	mux.HandleFunc("POST /api/to-chuc/{id}/ngung", h.Ngung)
 }
