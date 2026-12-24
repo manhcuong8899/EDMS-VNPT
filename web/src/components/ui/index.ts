@@ -4,6 +4,7 @@
 export {
   Button,
   Input,
+  InputNumber,
   Form,
   Card,
   Alert,
@@ -22,9 +23,29 @@ export {
   Tag,
   QRCode,
   App,
+  Modal,
+  Select,
+  Checkbox,
+  Switch,
+  Tree,
+  Tabs,
+  Popconfirm,
+  Tooltip,
+  Row,
+  Col,
+  Empty,
+  Pagination,
+  Segmented,
+  Descriptions,
+  Upload,
+  Radio,
+  DatePicker,
+  Skeleton,
+  List,
   theme as antdTheme,
 } from 'antd';
 export type { FormProps, FormInstance } from 'antd';
+export type { ColumnsType } from 'antd/es/table';
 
 export { BottomNav } from './BottomNav';
 export { useLaDiDong } from './useLaDiDong';

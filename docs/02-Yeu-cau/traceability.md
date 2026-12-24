@@ -68,6 +68,21 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 > đúng người/sai người 403 → phát hành khoá sửa → bình luận phát SSE nhận được → thiếu quyền xem chặn
 > bình luận/SSE).
 
+> **Giao diện Quản trị đợt 1 (FE-2 — React/AntD 6/AG Grid 37, UC-GRID-01 + UC-VII-01/03, UC-VI-07/UC-ORG-01):**
+> màn hình quản trị + lưới dùng chung. **Mã nguồn FE chính** (dưới `web/src/`): lưới server-side
+> `components/grid/` (`LuoiServer.tsx` lọc/sắp theo cột + phân trang + xuất Excel + biến thể di động;
+> `anhXa.ts` ánh xạ filterModel/sortModel AG Grid → hợp đồng `YeuCauLuoi` whitelist backend;
+> `dangKyAgGrid.ts` đăng ký module + theme + locale vi); lớp gọi API `api/admin.ts`+`api/adminTypes.ts`,
+> đường dẫn `api/endpoints.ts` (khớp `*/module.go` thật); màn hình `pages/admin/` — `NguoiDungPage`+
+> `NguoiDungForm`+`GanVaiTroModal` (VII.1 + gán vai trò theo phạm vi VII.3), `NhomPage` (VII.2),
+> `VaiTroPage` + trình soạn ma trận quyền `maTranQuyen.ts` (VII.3/VII.8), `ToChucPage`+`cayToChuc.ts`
+> (VI.14 cây + nhập/xuất Excel dry-run), `DanhMucPage` (VI.8), `ThamSoPage` (VII.5), `NhatKyPage` (VII.4 +
+> Kiểm toàn vẹn). Nối route tách-mã-theo-tuyến tại `App.tsx`; menu lọc quyền `layout/menu.ts`. Kiểm thử
+> Vitest: `components/grid/anhXa.test.ts`, `pages/admin/{nguoiDungQuyTac,maTranQuyen,cayToChuc}.test.ts`,
+> `pages/admin/ToChucPage.test.tsx` (render cây + thao tác + lỗi 403). *Lưu ý:* VI.14.02/03/04
+> (thêm/sửa/di chuyển/ngừng đơn vị) ở FE thực hiện qua **nhập Excel** vì backend chỉ phơi cây + Excel
+> (`tochuc/module.go`); CRUD nút trực tiếp chờ endpoint — xem báo cáo FE-2.
+
 | Mã HS-02 | Nhóm | Chức năng | Mã quyền (BA-04) | Use Case (BA-02) | SRS/REQ | Thiết kế (SD-04/API · bảng) |
 |---|---|---|---|---|---|---|
 | I.1.01 | I.1 | Tra cứu danh sách dự án | `PERM.I.1.VIEW` | UC-I-01; UC-GRID-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `du_an` |

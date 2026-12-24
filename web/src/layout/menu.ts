@@ -47,6 +47,7 @@ export const MENU: MucMenu[] = [
       { key: 'nhom', path: '/quan-tri/nhom', nhan: 'Nhóm người dùng', quyen: ['PERM.VII.2.VIEW'] },
       { key: 'vai-tro', path: '/quan-tri/vai-tro', nhan: 'Vai trò & quyền', quyen: ['PERM.VII.3.VIEW', 'PERM.VII.8.VIEW'] },
       { key: 'to-chuc', path: '/quan-tri/to-chuc', nhan: 'Cơ cấu tổ chức', quyen: ['PERM.VI.14.VIEW'] },
+      { key: 'danh-muc', path: '/quan-tri/danh-muc', nhan: 'Danh mục dùng chung', quyen: ['PERM.VI.8.VIEW'] },
       { key: 'nhat-ky', path: '/quan-tri/nhat-ky', nhan: 'Nhật ký', quyen: ['PERM.VII.4.VIEW'] },
       { key: 'tham-so', path: '/quan-tri/tham-so', nhan: 'Tham số hệ thống', quyen: ['PERM.VII.5.VIEW'] },
     ],

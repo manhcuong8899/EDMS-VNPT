@@ -1,4 +1,6 @@
 // Định tuyến ứng dụng. Route công khai: /login. Mọi route khác được bảo vệ (ProtectedRoute).
+// Màn hình quản trị TÁCH MÃ THEO TUYẾN (React.lazy) để giảm kích thước chunk ban đầu.
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
@@ -8,6 +10,35 @@ import { DashboardPage } from './pages/DashboardPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { Spin } from './components/ui';
+
+const NguoiDungPage = lazy(() =>
+  import('./pages/admin/NguoiDungPage').then((m) => ({ default: m.NguoiDungPage })),
+);
+const NhomPage = lazy(() => import('./pages/admin/NhomPage').then((m) => ({ default: m.NhomPage })));
+const VaiTroPage = lazy(() =>
+  import('./pages/admin/VaiTroPage').then((m) => ({ default: m.VaiTroPage })),
+);
+const ToChucPage = lazy(() =>
+  import('./pages/admin/ToChucPage').then((m) => ({ default: m.ToChucPage })),
+);
+const DanhMucPage = lazy(() =>
+  import('./pages/admin/DanhMucPage').then((m) => ({ default: m.DanhMucPage })),
+);
+const ThamSoPage = lazy(() =>
+  import('./pages/admin/ThamSoPage').then((m) => ({ default: m.ThamSoPage })),
+);
+const NhatKyPage = lazy(() =>
+  import('./pages/admin/NhatKyPage').then((m) => ({ default: m.NhatKyPage })),
+);
+
+function KhiTai() {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
+      <Spin size="large" aria-label="Đang tải" />
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -33,12 +64,62 @@ export default function App() {
               <Route path="/ho-so/bo-ho-so" element={<PlaceholderPage ten="Bộ hồ sơ" />} />
               <Route path="/quy-trinh/trinh-duyet" element={<PlaceholderPage ten="Trình & duyệt" />} />
               <Route path="/quy-trinh/phat-hanh" element={<PlaceholderPage ten="Phát hành" />} />
-              <Route path="/quan-tri/nguoi-dung" element={<PlaceholderPage ten="Người dùng" />} />
-              <Route path="/quan-tri/nhom" element={<PlaceholderPage ten="Nhóm người dùng" />} />
-              <Route path="/quan-tri/vai-tro" element={<PlaceholderPage ten="Vai trò & quyền" />} />
-              <Route path="/quan-tri/to-chuc" element={<PlaceholderPage ten="Cơ cấu tổ chức" />} />
-              <Route path="/quan-tri/nhat-ky" element={<PlaceholderPage ten="Nhật ký" />} />
-              <Route path="/quan-tri/tham-so" element={<PlaceholderPage ten="Tham số hệ thống" />} />
+              <Route
+                path="/quan-tri/nguoi-dung"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <NguoiDungPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/quan-tri/nhom"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <NhomPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/quan-tri/vai-tro"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <VaiTroPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/quan-tri/to-chuc"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <ToChucPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/quan-tri/danh-muc"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <DanhMucPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/quan-tri/nhat-ky"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <NhatKyPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/quan-tri/tham-so"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <ThamSoPage />
+                  </Suspense>
+                }
+              />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Route>
