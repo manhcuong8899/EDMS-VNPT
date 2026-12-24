@@ -1,9 +1,14 @@
 // MH Bộ hồ sơ (I.5): lưới tra cứu toàn hệ (LuoiServer → POST /bo-ho-so/tra-cuu) lọc/sắp trên
-// cột + lọc trạng thái + xuất Excel. Áp data-scope ở máy chủ.
-import { Tag, Typography } from '../../components/ui';
+// cột + lọc trạng thái + xuất Excel. Áp data-scope ở máy chủ. Mỗi dòng: gán quy trình (IV.3) +
+// theo dõi tiến trình (II.2) — nút ẩn theo quyền; máy chủ VẪN chặn.
+import { useState } from 'react';
+import { Button, Space, Tag, Typography } from '../../components/ui';
+import { NodeIndexOutlined, EyeOutlined } from '@ant-design/icons';
 import { LuoiServer, type CotLuoi } from '../../components/grid';
 import { EP } from '../../api/endpoints';
 import type { BoHoSoRow } from '../../api/hosoTypes';
+import { GanQuyTrinhModal } from '../quytrinh/GanQuyTrinh';
+import { TienTrinhModal } from '../quytrinh/TienTrinhHoSo';
 import { useAuth } from '../../auth/AuthContext';
 
 const TRANG_THAI_BHS: { value: string; label: string; color: string }[] = [
@@ -18,6 +23,10 @@ const TRANG_THAI_BHS: { value: string; label: string; color: string }[] = [
 export function BoHoSoPage() {
   const { co } = useAuth();
   const coXuat = co(['PERM.I.5.EXPORT_EXCEL']);
+  const coGan = co(['PERM.IV.3.UPDATE']);
+  const coTheoDoi = co(['PERM.II.2.TRACK']);
+  const [ganBo, setGanBo] = useState<BoHoSoRow | null>(null);
+  const [tienTrinh, setTienTrinh] = useState<BoHoSoRow | null>(null);
 
   const cot: CotLuoi<BoHoSoRow>[] = [
     { field: 'ma', tieuDe: 'Mã bộ hồ sơ', loaiLoc: 'text', render: (r) => r.ma },
@@ -35,6 +44,37 @@ export function BoHoSoPage() {
         return <Tag color={m?.color}>{m?.label ?? r.trangThai}</Tag>;
       },
     },
+    {
+      field: '__thaoTac',
+      tieuDe: 'Thao tác',
+      loaiLoc: 'none',
+      rong: 180,
+      an: !coGan && !coTheoDoi,
+      render: (r) => (
+        <Space>
+          {coGan && (
+            <Button
+              size="small"
+              icon={<NodeIndexOutlined />}
+              onClick={() => setGanBo(r)}
+              aria-label={`Gán quy trình cho ${r.ma}`}
+            >
+              Gán quy trình
+            </Button>
+          )}
+          {coTheoDoi && (
+            <Button
+              size="small"
+              icon={<EyeOutlined />}
+              onClick={() => setTienTrinh(r)}
+              aria-label={`Xem tiến trình ${r.ma}`}
+            >
+              Tiến trình
+            </Button>
+          )}
+        </Space>
+      ),
+    },
   ];
 
   return (
@@ -48,6 +88,17 @@ export function BoHoSoPage() {
         tenTepXuat="bo-ho-so.xlsx"
         getRowId={(r) => String(r.id)}
         aria-label="Danh sách bộ hồ sơ"
+      />
+      <GanQuyTrinhModal
+        doiTuong="bo"
+        id={ganBo?.id ?? null}
+        ten={ganBo ? `${ganBo.ma} — ${ganBo.ten}` : undefined}
+        onDong={() => setGanBo(null)}
+      />
+      <TienTrinhModal
+        boHoSoId={tienTrinh?.id ?? null}
+        nhan={tienTrinh ? `${tienTrinh.ma} — ${tienTrinh.ten}` : undefined}
+        onDong={() => setTienTrinh(null)}
       />
     </div>
   );

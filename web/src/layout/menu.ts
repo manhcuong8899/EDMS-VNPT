@@ -35,8 +35,8 @@ export const MENU: MucMenu[] = [
     icon: 'audit',
     con: [
       { key: 'trinh', path: '/quy-trinh/trinh', nhan: 'Trình hồ sơ', quyen: ['PERM.II.1.SUBMIT', 'PERM.II.1.RESUBMIT'] },
-      { key: 'cau-hinh-luong', path: '/quy-trinh/cau-hinh', nhan: 'Cấu hình luồng', quyen: ['PERM.IV.1.CREATE', 'PERM.IV.1.UPDATE'] },
-      { key: 'phat-hanh', path: '/quy-trinh/phat-hanh', nhan: 'Phát hành', quyen: ['PERM.III.1.VIEW', 'PERM.III.4.VIEW'] },
+      { key: 'cau-hinh-luong', path: '/quy-trinh/cau-hinh', nhan: 'Cấu hình luồng', quyen: ['PERM.IV.1.VIEW', 'PERM.IV.1.CREATE', 'PERM.IV.1.UPDATE'] },
+      { key: 'phat-hanh', path: '/quy-trinh/phat-hanh', nhan: 'Phát hành', quyen: ['PERM.III.1.VIEW', 'PERM.III.3.VIEW', 'PERM.III.4.VIEW'] },
     ],
   },
   {

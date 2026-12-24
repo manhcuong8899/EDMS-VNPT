@@ -23,6 +23,28 @@ export interface PhatHanhInput {
   nguoiNhan?: number[];
 }
 
+/** Đầu vào hẹn giờ phát hành — khớp handler.HenPhatHanh (henLuc theo RFC3339). */
+export interface HenPhatHanhInput {
+  henLuc: string;
+  mucDich?: string;
+  ghiChu?: string;
+  phienBanIds?: number[];
+  nguoiNhan?: number[];
+}
+
+/** Hàng "Phát hành cho tôi" (POST /phat-hanh/cho-toi/tra-cuu). */
+export interface PhatHanhChoToiRow {
+  id: number;
+  soPhieu: string | null;
+  revision: number;
+  mucDich: string;
+  trangThai: string;
+  phatHanhLuc: string | null;
+  xacNhanLuc: string | null;
+  daXacNhan: boolean;
+  boHoSo: { ma: string; ten: string };
+}
+
 /** Kiểm điều kiện phát hành của một bộ hồ sơ (III.1.02). */
 export const kiemDieuKienPhatHanh = (boHoSoId: number) =>
   api.post<{ duDieuKien: boolean }>(EP.phKiemDieuKien(boHoSoId));
@@ -31,9 +53,16 @@ export const kiemDieuKienPhatHanh = (boHoSoId: number) =>
 export const phatHanh = (boHoSoId: number, d: PhatHanhInput) =>
   api.post<{ id: number }>(EP.phPhatHanh(boHoSoId), d);
 
+/** Hẹn giờ phát hành một bộ hồ sơ đã duyệt (III.2.02) — máy chủ chạy đúng giờ hẹn. */
+export const henPhatHanh = (boHoSoId: number, d: HenPhatHanhInput) =>
+  api.post<{ id: number }>(EP.phHenPhatHanh(boHoSoId), d);
+
+/** Huỷ một phiếu đã hẹn giờ (III.2.03 — chỉ phiếu SCHEDULED). */
+export const huyHenPhatHanh = (phatHanhId: number) => api.post<void>(EP.phHuyHen(phatHanhId));
+
 /** Huỷ hiệu lực một phiếu phát hành (III.2.05 — thu hồi/đình chỉ). */
 export const huyHieuLuc = (phatHanhId: number, lyDo: string) =>
   api.post<void>(EP.phHuyHieuLuc(phatHanhId), { lyDo });
 
 /** Người nhận xác nhận đã nhận hồ sơ (III.3.03 — chỉ của chính mình). */
-export const xacNhanDaNhan = (phatHanhId: number) => api.post<void>(EP.phXacNhan(phatHanhId));
+export const xacNhanDaNhan = (phatHanhId: number) => api.post<void>(EP.phXacNhanNhan(phatHanhId));

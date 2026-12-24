@@ -1,8 +1,9 @@
-// MH Cấu hình luồng quy trình (IV.1/IV.2 — admin): trình soạn ĐỊNH NGHĨA QUY TRÌNH theo dự án.
-// Admin TỰ cấu hình trên UI (không hard-code): khai báo bước (PERM + kiểu phân giải người thực
-// hiện) + tuyến chuyển tiếp (tuần tự PASS: bắt đầu → … → kết thúc). Lưu = tạo định nghĩa (phiên
-// bản mới) → thêm bước → thêm tuyến → (tuỳ chọn) kích hoạt. Kiểm quyền THẬT ở máy chủ.
-import { useMemo, useState } from 'react';
+// MH Cấu hình luồng quy trình (IV.1/IV.2 — admin): quản lý ĐỊNH NGHĨA QUY TRÌNH.
+// - Tab "Danh sách định nghĩa": lưới (POST /quy-trinh/tra-cuu) → mở 1 định nghĩa để xem/sửa bước +
+//   chuyển tiếp (chỉ DRAFT); tạo phiên bản mới khi đã kích hoạt; kích hoạt.
+// - Tab "Tạo mới": trình soạn tạo định nghĩa mới (tạo → thêm bước → thêm tuyến → kích hoạt).
+// Admin TỰ cấu hình trên UI (không hard-code). Kiểm quyền THẬT ở máy chủ.
+import { useMemo, useRef, useState } from 'react';
 import {
   Button,
   Typography,
@@ -12,6 +13,7 @@ import {
   Select,
   Modal,
   Table,
+  Tabs,
   Space,
   Tag,
   Alert,
@@ -20,7 +22,9 @@ import {
   Popconfirm,
   App,
 } from '../../components/ui';
-import { PlusOutlined, DeleteOutlined, EditOutlined, SaveOutlined } from '@ant-design/icons';
+import { PlusOutlined, DeleteOutlined, EditOutlined, SaveOutlined, FolderOpenOutlined } from '@ant-design/icons';
+import { LuoiServer, type CotLuoi, type LuoiServerRef } from '../../components/grid';
+import { EP } from '../../api/endpoints';
 import { ApiError } from '../../api/client';
 import {
   taoDinhNghia,
@@ -28,6 +32,7 @@ import {
   themChuyenTiep,
   kichHoat,
   type KieuPhanGiai,
+  type DinhNghiaRow,
 } from '../../api/quytrinh';
 import {
   dungPayloadBuoc,
@@ -36,7 +41,14 @@ import {
   sapXepBuoc,
   type BuocSoan,
 } from './luongBuilder';
+import { DinhNghiaChiTietModal } from './DinhNghiaChiTiet';
 import { useAuth } from '../../auth/AuthContext';
+
+const TT_DINH_NGHIA: { value: string; label: string; color: string }[] = [
+  { value: 'DRAFT', label: 'Bản nháp', color: 'default' },
+  { value: 'ACTIVE', label: 'Đang hiệu lực', color: 'green' },
+  { value: 'RETIRED', label: 'Ngừng', color: 'red' },
+];
 
 const KIEU_PHAN_GIAI: { value: KieuPhanGiai; label: string }[] = [
   { value: 'ROLE', label: 'Vai trò dự án' },
@@ -56,6 +68,82 @@ function khoaTempId(): string {
 }
 
 export function CauHinhLuongPage() {
+  const { co } = useAuth();
+  const coXem = co(['PERM.IV.1.VIEW']);
+  const coTao = co(['PERM.IV.1.CREATE']);
+
+  const items = [
+    coXem && { key: 'ds', label: 'Danh sách định nghĩa', children: <DanhSachTab /> },
+    coTao && { key: 'moi', label: 'Tạo mới', children: <SoanMoiTab /> },
+  ].filter(Boolean) as { key: string; label: string; children: React.ReactNode }[];
+
+  return (
+    <div>
+      <Typography.Title level={3}>Cấu hình luồng quy trình</Typography.Title>
+      {items.length > 0 ? (
+        <Tabs items={items} />
+      ) : (
+        <Alert type="warning" showIcon message="Bạn không đủ quyền cấu hình quy trình." />
+      )}
+    </div>
+  );
+}
+
+// ===== Tab Danh sách định nghĩa (IV.1) =====
+function DanhSachTab() {
+  const { co } = useAuth();
+  const luoiRef = useRef<LuoiServerRef>(null);
+  const [moId, setMoId] = useState<number | null>(null);
+
+  const cot: CotLuoi<DinhNghiaRow>[] = [
+    { field: 'ma', tieuDe: 'Mã', loaiLoc: 'text', render: (r) => r.ma },
+    { field: 'ten', tieuDe: 'Tên quy trình', loaiLoc: 'text', render: (r) => r.ten },
+    { field: 'phienBan', tieuDe: 'Phiên bản', loaiLoc: 'number', render: (r) => `v${r.phienBan}` },
+    {
+      field: 'trangThai',
+      tieuDe: 'Trạng thái',
+      loaiLoc: 'set',
+      tuyChonSet: TT_DINH_NGHIA.map((x) => ({ value: x.value, label: x.label })),
+      render: (r) => {
+        const m = TT_DINH_NGHIA.find((x) => x.value === r.trangThai);
+        return <Tag color={m?.color}>{m?.label ?? r.trangThai}</Tag>;
+      },
+    },
+    {
+      field: '__thaoTac',
+      tieuDe: 'Thao tác',
+      loaiLoc: 'none',
+      rong: 110,
+      render: (r) => (
+        <Button size="small" icon={<FolderOpenOutlined />} onClick={() => setMoId(r.id)}>
+          Mở
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <LuoiServer<DinhNghiaRow>
+        ref={luoiRef}
+        tracuu={EP.qtTraCuu}
+        cot={cot}
+        getRowId={(r) => String(r.id)}
+        onRowClick={(r) => setMoId(r.id)}
+        aria-label="Danh sách định nghĩa quy trình"
+      />
+      <DinhNghiaChiTietModal
+        id={moId}
+        co={co}
+        onDong={() => setMoId(null)}
+        onThayDoi={() => luoiRef.current?.taiLai()}
+      />
+    </>
+  );
+}
+
+// ===== Tab Tạo mới (trình soạn tạo định nghĩa mới) =====
+function SoanMoiTab() {
   const { co } = useAuth();
   const { message } = App.useApp();
   const [form] = Form.useForm<{ ma: string; ten: string; trinhLaiTu: 'RETURNED_STEP' | 'START' }>();
@@ -126,12 +214,11 @@ export function CauHinhLuongPage() {
   };
 
   if (!coTao) {
-    return <Alert type="warning" showIcon message="Bạn không đủ quyền cấu hình quy trình." />;
+    return <Alert type="warning" showIcon message="Bạn không đủ quyền tạo quy trình." />;
   }
 
   return (
     <div>
-      <Typography.Title level={3}>Cấu hình luồng quy trình</Typography.Title>
       <Typography.Paragraph type="secondary">
         Quản trị viên tự cấu hình luồng duyệt cho dự án trên giao diện (không cần lập trình lại):
         khai báo các bước, người thực hiện mỗi bước và tuyến chuyển tiếp. Mỗi lần lưu tạo một

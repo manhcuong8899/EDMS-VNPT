@@ -66,6 +66,11 @@ export const EP = {
   toChucXuat: '/api/to-chuc/xuat',
   toChucMau: '/api/to-chuc/mau',
   toChucNhap: '/api/to-chuc/nhap',
+  // CRUD trực tiếp trên cây (VI.14.02/03/04 + TOGGLE_ACTIVE).
+  toChucTao: '/api/to-chuc',
+  toChucSua: (id: number) => `/api/to-chuc/${id}`,
+  toChucDiChuyen: (id: number) => `/api/to-chuc/${id}/di-chuyen`,
+  toChucNgung: (id: number) => `/api/to-chuc/${id}/ngung`,
 
   // --- Hồ sơ / Dự án / Tài liệu (I.*) — hoso/module.go (gốc, không tiền tố /api) ---
   // Dự án (I.1).
@@ -123,9 +128,19 @@ export const EP = {
   // --- Quy trình (II.* trình/xử lý + IV.* cấu hình) — quytrinh/module.go (gốc) ---
   // Cấu hình định nghĩa (IV).
   qtTaoDinhNghia: '/quy-trinh',
+  qtTraCuu: '/quy-trinh/tra-cuu',
+  qtChiTiet: (id: number) => `/quy-trinh/${id}`,
   qtThemBuoc: (id: number) => `/quy-trinh/${id}/buoc`,
+  qtSuaBuoc: (id: number, buocId: number) => `/quy-trinh/${id}/buoc/${buocId}`,
+  qtXoaBuoc: (id: number, buocId: number) => `/quy-trinh/${id}/buoc/${buocId}`,
   qtThemChuyenTiep: (id: number) => `/quy-trinh/${id}/chuyen-tiep`,
+  qtXoaChuyenTiep: (id: number, ctId: number) => `/quy-trinh/${id}/chuyen-tiep/${ctId}`,
+  qtPhienBanMoi: (id: number) => `/quy-trinh/${id}/phien-ban-moi`,
   qtKichHoat: (id: number) => `/quy-trinh/${id}/kich-hoat`,
+  // Gán quy trình cho dự án / bộ hồ sơ (IV.3) + theo dõi tiến trình (II.2).
+  qtGanDuAn: (id: number) => `/du-an/${id}/quy-trinh`,
+  qtGanBo: (id: number) => `/bo-ho-so/${id}/quy-trinh`,
+  qtTheHienBo: (id: number) => `/bo-ho-so/${id}/the-hien`,
   // Trình / trình lại (II.1).
   qtTrinh: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/trinh`,
   qtTrinhLai: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/trinh-lai`,
@@ -141,9 +156,13 @@ export const EP = {
   // --- Phát hành (III.*) — phathanh/module.go (gốc) ---
   phKiemDieuKien: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/kiem-dieu-kien-phat-hanh`,
   phPhatHanh: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/phat-hanh`,
+  phHenPhatHanh: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/hen-phat-hanh`,
+  phHuyHen: (id: number) => `/phat-hanh/${id}/huy-hen`,
   phHuyHieuLuc: (id: number) => `/phat-hanh/${id}/huy-hieu-luc`,
   phXacNhan: (id: number) => `/phat-hanh/${id}/xac-nhan`,
+  phXacNhanNhan: (id: number) => `/phat-hanh/${id}/xac-nhan-nhan`,
   phTraCuu: '/phat-hanh/tra-cuu',
+  phChoToiTraCuu: '/phat-hanh/cho-toi/tra-cuu',
   phXuat: '/phat-hanh/xuat',
 
   // --- Thông báo (X.1.07) — thongbao/module.go (gốc) ---

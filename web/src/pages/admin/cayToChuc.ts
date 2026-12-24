@@ -8,6 +8,7 @@ export interface NutCay {
   active: boolean;
   laPhapNhan: boolean;
   chaId: number | null;
+  loaiCapId: number;
   children: NutCay[];
 }
 
@@ -22,6 +23,7 @@ export function dungCay(nuts: NutToChuc[]): NutCay[] {
       active: n.active,
       laPhapNhan: n.laPhapNhan,
       chaId: n.chaId,
+      loaiCapId: n.loaiCapId,
       children: [],
     });
   }

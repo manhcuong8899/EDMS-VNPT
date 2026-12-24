@@ -30,6 +30,7 @@ import {
   type LoaiBuoc,
 } from '../../api/quytrinh';
 import { hanhDongChoPhep } from './hanhDongBuoc';
+import { TienTrinhModal } from './TienTrinhHoSo';
 import { useAuth } from '../../auth/AuthContext';
 
 const TRANG_THAI_NV: Record<string, { label: string; color: string }> = {
@@ -49,12 +50,15 @@ export function NhiemVuPage() {
   const [ghiChu, setGhiChu] = useState('');
   const [maKetQua, setMaKetQua] = useState('');
   const [moUyQuyen, setMoUyQuyen] = useState(false);
+  const [tienTrinhBo, setTienTrinhBo] = useState<number | null>(null);
 
-  // Backend MoNhiemVu chưa trả loaiBuoc → mặc định APPROVE cho nhãn (ghi chú ở báo cáo).
-  const loaiBuoc: LoaiBuoc = 'APPROVE';
+  // Nhãn hành động theo LOẠI BƯỚC do máy chủ trả (kiểm tra/thẩm định vs phê duyệt). Mặc định
+  // APPROVE khi chưa mở được chi tiết (vd lỗi tải).
+  const loaiBuoc: LoaiBuoc = chiTiet?.loaiBuoc ?? 'APPROVE';
 
   const coMo = co(['PERM.II.3.OPEN_TASK']);
   const coUyQuyen = co(['PERM.II.5.DELEGATE_CREATE']);
+  const coTheoDoi = co(['PERM.II.2.TRACK']);
 
   const moChiTiet = async (r: NhiemVuRow) => {
     if (!coMo) return;
@@ -154,6 +158,16 @@ export function NhiemVuPage() {
               </Descriptions.Item>
             </Descriptions>
 
+            {coTheoDoi && chiTiet.boHoSoId > 0 && (
+              <Button
+                size="small"
+                style={{ marginBottom: 16 }}
+                onClick={() => setTienTrinhBo(chiTiet.boHoSoId)}
+              >
+                Xem tiến trình hồ sơ
+              </Button>
+            )}
+
             {hanhDong.length > 0 ? (
               <Form layout="vertical">
                 <Form.Item label="Ý kiến xử lý">
@@ -198,6 +212,7 @@ export function NhiemVuPage() {
       </Modal>
 
       <UyQuyenModal mo={moUyQuyen} dong={() => setMoUyQuyen(false)} />
+      <TienTrinhModal boHoSoId={tienTrinhBo} onDong={() => setTienTrinhBo(null)} />
     </div>
   );
 }

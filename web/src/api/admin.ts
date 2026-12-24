@@ -80,6 +80,26 @@ export const kiemToanVen = (tu?: string, den?: string) =>
 
 // ===== Cơ cấu tổ chức (VI.14) =====
 export const cayToChuc = () => api.get<KetQuaLuoi<NutToChuc>>(EP.toChucCay);
+
+/** DTO tạo đơn vị tổ chức (chỉ trường client được phép gửi — chống Mass Assignment). */
+export interface DonViToChucGhi {
+  ma: string;
+  ten: string;
+  loaiCapId: number;
+  chaId?: number | null;
+  laPhapNhan?: boolean;
+}
+/** Thêm đơn vị con/gốc trực tiếp trên cây (VI.14.02). */
+export const taoDonViToChuc = (d: DonViToChucGhi) => api.post<{ id: number }>(EP.toChucTao, d);
+/** Sửa tên/mã/loại cấp của đơn vị (VI.14.03). */
+export const suaDonViToChuc = (id: number, d: { ma: string; ten: string; loaiCapId: number }) =>
+  api.put<void>(EP.toChucSua(id), d);
+/** Di chuyển nhánh (đổi cha) — máy chủ chống tạo vòng (409). (VI.14.04) */
+export const diChuyenDonViToChuc = (id: number, chaMoiId: number) =>
+  api.post<void>(EP.toChucDiChuyen(id), { chaMoiId });
+/** Ngừng/khôi phục hoạt động đơn vị (máy chủ báo 409 nếu còn ràng buộc khi ngừng). */
+export const ngungDonViToChuc = (id: number, active: boolean) =>
+  api.post<void>(EP.toChucNgung(id), { active });
 /** Nhập Excel tổ chức (dryRun=1 để xem trước). Thân là tệp .xlsx nhị phân. */
 export async function nhapToChuc(file: File, dryRun: boolean): Promise<KetQuaNhapToChuc> {
   const url =
