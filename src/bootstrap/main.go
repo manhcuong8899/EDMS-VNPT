@@ -17,6 +17,7 @@ import (
 	"edms/src/platform/db"
 	"edms/src/platform/httpx"
 	"edms/src/platform/migrate"
+	"edms/src/platform/seeddemo"
 )
 
 func main() {
@@ -50,6 +51,26 @@ func main() {
 			os.Exit(1)
 		}
 		log.Info("migrate_xong", "da_ap", kq.DaAp, "bo_qua", kq.BoQua)
+	case "seed-demo":
+		// OPT-IN: nạp dữ liệu DEMO (KHÔNG chạy khi `migrate`). Idempotent; --reset để nạp lại.
+		// Cần CSDL đã migrate (schema + V2) trước. KHÔNG dùng cho production.
+		dir := envMacDinh("EDMS_MIGRATION_DIR", "docs/03-Thiet-ke/csdl")
+		reset := false
+		for _, a := range os.Args[2:] {
+			if a == "--reset" {
+				reset = true
+			}
+		}
+		kq, err := seeddemo.Chay(ctx, pool, dir, reset)
+		if err != nil {
+			log.Error("seed_demo", "err", err)
+			os.Exit(1)
+		}
+		log.Warn("seed_demo_xong",
+			"canh_bao", "DỮ LIỆU DEMO — đổi/xoá trước khi lên production",
+			"mat_khau_demo", seeddemo.MatKhauDemo,
+			"da_reset", kq.DaReset, "so_tai_khoan", kq.SoTaiKhoan, "so_don_vi", kq.SoDonVi,
+			"so_thanh_vien_du_an", kq.SoThanhVien, "so_tai_lieu", kq.SoTaiLieu, "so_buoc_quy_trinh", kq.SoBuocQT)
 	case "set-admin-password":
 		// Đặt mật khẩu cho tài khoản quản trị hạt giống + MỞ KHOÁ (ADR-012: mật khẩu sinh
 		// tại nơi cài, không nhúng). Mật khẩu đọc từ EDMS_ADMIN_PASSWORD hoặc đối số thứ 2.

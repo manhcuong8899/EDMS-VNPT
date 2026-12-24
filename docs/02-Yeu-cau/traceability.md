@@ -376,6 +376,7 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 | Nạp cấu hình qua ENV (DEV-01 §4) | `src/platform/config/config.go` | — |
 | pgxpool | `src/platform/db/db.go` | — |
 | Trình chạy migration idempotent (schema.sql + V2) | `src/platform/migrate/migrate.go` | `TestMigrationIdempotent` |
+| Dữ liệu DEMO opt-in (tổ chức đa cấp, tài khoản + vai trò nghiệp vụ theo phạm vi, dự án/thư mục/bộ hồ sơ/tài liệu, quy trình mẫu) — TÁCH khỏi nền V2; CHỈ nạp khi `edms seed-demo` (không do `migrate`) | `docs/03-Thiet-ke/csdl/DEMO__du_lieu_demo.sql`, `src/platform/seeddemo/seeddemo.go`, `src/bootstrap/main.go` (lệnh `seed-demo [--reset]`) | integration `TestSeedDemoIdempotentVaNoiDung`, `TestSeedDemoDangNhapVaPhanQuyen` |
 | Máy chủ HTTP + middleware (request-id, nhật ký, hồi lỗi, CSRF, phiên tạm) | `src/platform/httpx/{server,middleware,problem}.go` | smoke `/healthz` |
 | Danh tính phiên trong ctx (BR-06) | `src/platform/danhtinh/danhtinh.go` | (qua PDP test) |
 | Nhật ký băm móc xích (REQ-53, BR-10; SD-02 §5.1) | `src/platform/audit/audit.go` | `TestNhatKyBamMocXich`, `TestAppendOnlyChanSuaXoa` |
