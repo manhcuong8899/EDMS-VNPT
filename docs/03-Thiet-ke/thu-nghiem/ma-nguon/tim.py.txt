@@ -1,0 +1,4 @@
+import sys
+for f in sys.argv[1:]:
+    b=open(f,'rb').read()
+    print(f.split('/')[-1],len(b)//2**20,'MB',{k:(b.count(k.encode())+b.count(k.encode('utf-16le'))) for k in ['kiemTraPheDuyet','PocController','duyet','vn.vnpt.edms','bắt buộc sửa','select count(*) from audit_log']})

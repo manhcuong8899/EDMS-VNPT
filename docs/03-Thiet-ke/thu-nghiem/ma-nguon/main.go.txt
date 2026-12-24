@@ -1,0 +1,92 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	_ "embed"
+	"encoding/json"
+	"log"
+	"net/http"
+	"os"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/signintech/gopdf"
+	"github.com/xuri/excelize/v2"
+)
+
+//go:embed f/DejaVuSans.ttf
+var font []byte
+
+type Quyet struct {
+	TrangThai string `json:"trangThai"`
+	SoYKienMo int    `json:"soYKienMo"`
+}
+type ThamSo struct {
+	Key         string     `json:"key" db:"key"`
+	Value       string     `json:"value" db:"value"`
+	Description string     `json:"description" db:"description"`
+	GroupName   string     `json:"groupName" db:"group_name"`
+	UpdatedAt   *time.Time `json:"updatedAt" db:"updated_at"`
+}
+
+func kiemTraPheDuyet(q Quyet) (int, string) {
+	if q.SoYKienMo > 0 {
+		return 422, "Còn ý kiến bắt buộc sửa đang mở, chưa phê duyệt được"
+	}
+	return 200, "CHO_PHAT_HANH"
+}
+
+func tra(w http.ResponseWriter, c int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(c)
+	json.NewEncoder(w).Encode(v)
+}
+
+func main() {
+	db, err := pgxpool.New(context.Background(), os.Getenv("POC_DB"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	http.HandleFunc("GET /actuator/health", func(w http.ResponseWriter, r *http.Request) { tra(w, 200, "UP") })
+	http.HandleFunc("GET /poc/settings", func(w http.ResponseWriter, r *http.Request) {
+		rows, _ := db.Query(r.Context(), "select key,value,description,group_name,updated_at from setting order by group_name,key")
+		list, err := pgx.CollectRows(rows, pgx.RowToStructByName[ThamSo])
+		if err != nil {
+			tra(w, 500, err.Error())
+			return
+		}
+		tra(w, 200, list)
+	})
+	http.HandleFunc("POST /poc/duyet", func(w http.ResponseWriter, r *http.Request) {
+		var q Quyet
+		json.NewDecoder(r.Body).Decode(&q)
+		c, m := kiemTraPheDuyet(q)
+		tra(w, c, map[string]string{"ketQua": m})
+	})
+	http.HandleFunc("GET /poc/pdf", func(w http.ResponseWriter, r *http.Request) {
+		p := gopdf.GoPdf{}
+		p.Start(gopdf.Config{PageSize: *gopdf.PageSizeA4})
+		p.AddPage()
+		if err := p.AddTTFFontData("d", font); err != nil {
+			tra(w, 500, err.Error())
+			return
+		}
+		p.SetFont("d", "", 20)
+		p.SetXY(50, 60)
+		p.Cell(nil, "ĐÃ PHÁT HÀNH – Bản vẽ kết cấu")
+		w.Header().Set("Content-Type", "application/pdf")
+		p.WriteTo(w)
+	})
+	http.HandleFunc("GET /poc/excel", func(w http.ResponseWriter, r *http.Request) {
+		f := excelize.NewFile()
+		f.SetCellValue("Sheet1", "A1", "Bình luận")
+		var b bytes.Buffer
+		f.Write(&b)
+		g, _ := excelize.OpenReader(&b)
+		v, _ := g.GetCellValue("Sheet1", "A1")
+		tra(w, 200, map[string]string{"cell": v})
+	})
+	log.Fatal(http.ListenAndServe(":"+os.Getenv("EDMS_PORT"), nil))
+}

@@ -1,0 +1,45 @@
+spring:
+  application.name: edms
+  datasource:
+    url: ${EDMS_DB_URL:jdbc:postgresql://localhost:5432/edms}
+    username: ${EDMS_DB_USER:edms}
+    password: ${EDMS_DB_PASSWORD:}
+  servlet.multipart:
+    max-file-size: 30MB
+    max-request-size: 32MB
+  mvc.problemdetails.enabled: true
+  mail:
+    host: ${EDMS_SMTP_HOST:}
+    port: ${EDMS_SMTP_PORT:587}
+    username: ${EDMS_SMTP_USER:}
+    password: ${EDMS_SMTP_PASSWORD:}
+    properties.mail.smtp.starttls.enable: true
+  threads.virtual.enabled: true
+server:
+  port: ${EDMS_PORT:8080}
+  forward-headers-strategy: ${EDMS_FORWARD_HEADERS:none}
+  compression.enabled: true
+management:
+  endpoints.web.exposure.include: health
+  health.mail.enabled: false
+edms:
+  cookie-secure: ${EDMS_COOKIE_SECURE:true}
+  admin-password: ${EDMS_ADMIN_PASSWORD:}
+  demo-password: ${EDMS_DEMO_PASSWORD:}
+  mail-from: ${EDMS_MAIL_FROM:}
+  storage:
+    type: ${EDMS_STORAGE:s3}
+    path: ${EDMS_STORAGE_PATH:/var/lib/edms}
+    s3-endpoint: ${EDMS_S3_ENDPOINT:}
+    s3-region: ${EDMS_S3_REGION:us-east-1}
+    s3-bucket: ${EDMS_S3_BUCKET:edms}
+    s3-access-key: ${EDMS_S3_ACCESS_KEY:}
+    s3-secret-key: ${EDMS_S3_SECRET_KEY:}
+  clamav:
+    host: ${EDMS_CLAMAV_HOST:}
+    port: ${EDMS_CLAMAV_PORT:3310}
+  converter:
+    office-command: ${EDMS_OFFICE_COMMAND:soffice}
+    cad-url: ${EDMS_CAD_URL:}
+    cad-api-key: ${EDMS_CAD_API_KEY:}
+    cad-extensions: ${EDMS_CAD_EXTENSIONS:dwg,dxf,dgn,rvt,ifc,nwd,nwc}

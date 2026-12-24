@@ -1,0 +1,165 @@
+package vn.vnpt.edms.poc;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.List;
+import java.util.Map;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.context.annotation.Bean;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer.AuthorizedUrl;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+import vn.vnpt.edms.platform.audit.Audit;
+import vn.vnpt.edms.platform.settings.Settings;
+import vn.vnpt.edms.platform.settings.Settings.Item;
+import vn.vnpt.edms.shared.AppException;
+import vn.vnpt.edms.shared.CurrentUser;
+
+@RestController
+public class PocController {
+   private final JdbcClient db;
+   private final Settings settings;
+   private final Audit audit;
+
+   public PocController(JdbcClient db, Settings settings, Audit audit) {
+      this.db = db;
+      this.settings = settings;
+      this.audit = audit;
+   }
+
+   @Bean
+   static SecurityFilterChain chain(HttpSecurity h) throws Exception {
+      return (SecurityFilterChain)h.csrf(c -> c.disable()).authorizeHttpRequests(a -> ((AuthorizedUrl)a.anyRequest()).permitAll()).build();
+   }
+
+   @GetMapping({"/poc/settings"})
+   public List<Item> settings() {
+      return this.settings.all();
+   }
+
+   @PostMapping({"/poc/duyet"})
+   public Map<String, Object> duyet(@RequestBody vn.vnpt.edms.poc.PocController.Quyet q) {
+      if (q.soYKienMo() > 0) {
+         throw AppException.invalid("Còn ý kiến bắt buộc sửa đang mở, chưa phê duyệt được");
+      } else {
+         this.audit.log(CurrentUser.SYSTEM, "POC_DUYET", "POC", 1, null, Map.of("trangThai", q.trangThai()));
+         return Map.of("ketQua", "CHO_PHAT_HANH", "nhatKy", this.db.sql("select count(*) from audit_log").query(Long.class).single());
+      }
+   }
+
+   @GetMapping({"/poc/pdf"})
+   public Map<String, Object> pdf() throws Exception {
+      ByteArrayOutputStream out = new ByteArrayOutputStream();
+      PDDocument doc = new PDDocument();
+
+      try (InputStream font = this.getClass().getResourceAsStream("/fonts/DejaVuSans.ttf")) {
+         PDPage page = new PDPage();
+         doc.addPage(page);
+         PDType0Font f = PDType0Font.load(doc, font);
+         PDPageContentStream cs = new PDPageContentStream(doc, page);
+
+         try {
+            cs.beginText();
+            cs.setFont(f, 20.0F);
+            cs.newLineAtOffset(50.0F, 700.0F);
+            cs.showText("ĐÃ PHÁT HÀNH – Bản vẽ kết cấu");
+            cs.endText();
+         } catch (Throwable var13) {
+            try {
+               cs.close();
+            } catch (Throwable var12) {
+               var13.addSuppressed(var12);
+            }
+
+            throw var13;
+         }
+
+         cs.close();
+         doc.save(out);
+      } catch (Throwable var16) {
+         try {
+            doc.close();
+         } catch (Throwable var10) {
+            var16.addSuppressed(var10);
+         }
+
+         throw var16;
+      }
+
+      doc.close();
+      doc = Loader.loadPDF(out.toByteArray());
+
+      Map var18;
+      try {
+         var18 = Map.of("bytes", out.size(), "text", new PDFTextStripper().getText(doc).trim());
+      } catch (Throwable var14) {
+         if (doc != null) {
+            try {
+               doc.close();
+            } catch (Throwable var9) {
+               var14.addSuppressed(var9);
+            }
+         }
+
+         throw var14;
+      }
+
+      if (doc != null) {
+         doc.close();
+      }
+
+      return var18;
+   }
+
+   @GetMapping({"/poc/excel"})
+   public Map<String, Object> excel() throws Exception {
+      XSSFWorkbook wb = new XSSFWorkbook();
+
+      Map var4;
+      try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+         wb.createSheet("Sổ").createRow(0).createCell(0).setCellValue("Bình luận");
+         wb.write(out);
+         XSSFWorkbook r = new XSSFWorkbook(new ByteArrayInputStream(out.toByteArray()));
+
+         try {
+            var4 = Map.of("bytes", out.size(), "cell", r.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
+         } catch (Throwable var9) {
+            try {
+               r.close();
+            } catch (Throwable var8) {
+               var9.addSuppressed(var8);
+            }
+
+            throw var9;
+         }
+
+         r.close();
+      } catch (Throwable var11) {
+         try {
+            wb.close();
+         } catch (Throwable var6) {
+            var11.addSuppressed(var6);
+         }
+
+         throw var11;
+      }
+
+      wb.close();
+      return var4;
+   }
+
+   public record Quyet(String trangThai, int soYKienMo) {
+   }
+}

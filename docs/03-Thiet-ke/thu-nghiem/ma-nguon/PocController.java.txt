@@ -1,0 +1,55 @@
+package vn.vnpt.edms.poc;
+
+import java.io.ByteArrayOutputStream;
+import java.util.List;
+import java.util.Map;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.*;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.context.annotation.Bean;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.bind.annotation.*;
+import vn.vnpt.edms.platform.audit.Audit;
+import vn.vnpt.edms.platform.settings.Settings;
+import vn.vnpt.edms.shared.*;
+
+@RestController
+public class PocController {
+    public record Quyet(String trangThai, int soYKienMo) {}
+    private final JdbcClient db; private final Settings settings; private final Audit audit;
+    public PocController(JdbcClient db, Settings settings, Audit audit) { this.db = db; this.settings = settings; this.audit = audit; }
+
+    @Bean static SecurityFilterChain chain(HttpSecurity h) throws Exception { return h.csrf(c -> c.disable()).authorizeHttpRequests(a -> a.anyRequest().permitAll()).build(); }
+
+    @GetMapping("/poc/settings") public List<Settings.Item> settings() { return settings.all(); }
+
+    @PostMapping("/poc/duyet") public Map<String, Object> duyet(@RequestBody Quyet q) {
+        // Quy tắc nghiệp vụ mẫu: dùng để thử dịch ngược
+        if (q.soYKienMo() > 0) throw AppException.invalid("Còn ý kiến bắt buộc sửa đang mở, chưa phê duyệt được");
+        audit.log(CurrentUser.SYSTEM, "POC_DUYET", "POC", 1, null, Map.of("trangThai", q.trangThai()));
+        return Map.of("ketQua", "CHO_PHAT_HANH", "nhatKy", db.sql("select count(*) from audit_log").query(Long.class).single());
+    }
+
+    @GetMapping("/poc/pdf") public Map<String, Object> pdf() throws Exception {
+        var out = new ByteArrayOutputStream();
+        try (var doc = new PDDocument(); var font = getClass().getResourceAsStream("/fonts/DejaVuSans.ttf")) {
+            var page = new PDPage(); doc.addPage(page);
+            var f = PDType0Font.load(doc, font);
+            try (var cs = new PDPageContentStream(doc, page)) { cs.beginText(); cs.setFont(f, 20); cs.newLineAtOffset(50, 700); cs.showText("ĐÃ PHÁT HÀNH – Bản vẽ kết cấu"); cs.endText(); }
+            doc.save(out);
+        }
+        try (var doc = Loader.loadPDF(out.toByteArray())) { return Map.of("bytes", out.size(), "text", new PDFTextStripper().getText(doc).trim()); }
+    }
+
+    @GetMapping("/poc/excel") public Map<String, Object> excel() throws Exception {
+        try (var wb = new XSSFWorkbook(); var out = new ByteArrayOutputStream()) {
+            wb.createSheet("Sổ").createRow(0).createCell(0).setCellValue("Bình luận");
+            wb.write(out);
+            try (var r = new XSSFWorkbook(new java.io.ByteArrayInputStream(out.toByteArray()))) { return Map.of("bytes", out.size(), "cell", r.getSheetAt(0).getRow(0).getCell(0).getStringCellValue()); }
+        }
+    }
+}

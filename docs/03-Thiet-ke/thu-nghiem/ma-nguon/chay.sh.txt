@@ -1,0 +1,17 @@
+name=$1; port=$2; shift 2
+EDMS_PORT=$port "$@" > /tmp/run-$name.log 2>&1 & p=$!
+t0=$(date +%s%N); for i in $(seq 1 300); do curl -s --noproxy '*' -o /dev/null localhost:$port/actuator/health && break; sleep 0.1; done
+echo "== $name khởi động $(( ($(date +%s%N)-t0)/1000000 )) ms"
+for u in settings pdf excel; do echo "$u: $(curl -s --noproxy '*' -m 20 localhost:$port/poc/$u | head -c 230)"; done
+echo "duyet0: $(curl -s --noproxy '*' -H 'Content-Type: application/json' -d '{"trangThai":"X","soYKienMo":0}' localhost:$port/poc/duyet)"
+echo "duyet1: $(curl -s --noproxy '*' -H 'Content-Type: application/json' -d '{"trangThai":"X","soYKienMo":2}' localhost:$port/poc/duyet)"
+python3 - $port <<'P'
+import sys,time,urllib.request as u,concurrent.futures as c
+o=u.build_opener(u.ProxyHandler({}));url=f'http://localhost:{sys.argv[1]}/poc/settings'
+def f(_):
+    t=time.time();o.open(url).read();return time.time()-t
+with c.ThreadPoolExecutor(20) as e:
+    list(e.map(f,range(1500)));t=time.time();r=sorted(e.map(f,range(3000)));d=time.time()-t
+print(f'3000 req, 20 luong: {3000/d:.0f} req/s p95={r[2850]*1000:.0f}ms')
+P
+echo "RSS $(( $(awk '/VmRSS/{print $2}' /proc/$p/status)/1024 )) MB"; kill $p; wait $p 2>/dev/null
