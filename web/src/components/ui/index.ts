@@ -27,6 +27,7 @@ export {
   Select,
   Checkbox,
   Switch,
+  Table,
   Tree,
   Tabs,
   Popconfirm,

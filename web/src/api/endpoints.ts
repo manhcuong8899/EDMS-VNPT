@@ -119,4 +119,36 @@ export const EP = {
   blDongMo: (id: number) => `/binh-luan/${id}/dong-mo`,
   ykThem: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/y-kien`,
   ykDongMo: (id: number) => `/y-kien/${id}/dong-mo`,
+
+  // --- Quy trình (II.* trình/xử lý + IV.* cấu hình) — quytrinh/module.go (gốc) ---
+  // Cấu hình định nghĩa (IV).
+  qtTaoDinhNghia: '/quy-trinh',
+  qtThemBuoc: (id: number) => `/quy-trinh/${id}/buoc`,
+  qtThemChuyenTiep: (id: number) => `/quy-trinh/${id}/chuyen-tiep`,
+  qtKichHoat: (id: number) => `/quy-trinh/${id}/kich-hoat`,
+  // Trình / trình lại (II.1).
+  qtTrinh: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/trinh`,
+  qtTrinhLai: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/trinh-lai`,
+  // Việc của tôi + nhiệm vụ (II.2/II.3).
+  qtNhiemVuTraCuu: '/nhiem-vu/tra-cuu',
+  qtMoNhiemVu: (id: number) => `/nhiem-vu/${id}`,
+  qtKetLuan: (id: number) => `/nhiem-vu/${id}/ket-luan`,
+  // Uỷ quyền / điều phối (II.5).
+  qtTaoUyQuyen: '/uy-quyen',
+  qtHuyUyQuyen: (id: number) => `/uy-quyen/${id}`,
+  qtChuyenNguoi: (id: number) => `/nhiem-vu/${id}/chuyen-nguoi`,
+
+  // --- Phát hành (III.*) — phathanh/module.go (gốc) ---
+  phKiemDieuKien: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/kiem-dieu-kien-phat-hanh`,
+  phPhatHanh: (boHoSoId: number) => `/bo-ho-so/${boHoSoId}/phat-hanh`,
+  phHuyHieuLuc: (id: number) => `/phat-hanh/${id}/huy-hieu-luc`,
+  phXacNhan: (id: number) => `/phat-hanh/${id}/xac-nhan`,
+  phTraCuu: '/phat-hanh/tra-cuu',
+  phXuat: '/phat-hanh/xuat',
+
+  // --- Thông báo (X.1.07) — thongbao/module.go (gốc) ---
+  tbDanhSach: '/thong-bao',
+  tbDanhDauDoc: (id: number) => `/thong-bao/${id}/doc`,
+  tbDanhDauDocHet: '/thong-bao/doc-het',
+  tbStream: '/thong-bao/stream',
 } as const;

@@ -47,6 +47,23 @@ const TaiLieuChiTietPage = lazy(() =>
   import('./pages/hoso/TaiLieuChiTietPage').then((m) => ({ default: m.TaiLieuChiTietPage })),
 );
 
+// Quy trình (nhiệm vụ / trình / cấu hình luồng) + Phát hành + Thông báo — TÁCH MÃ THEO TUYẾN.
+const NhiemVuPage = lazy(() =>
+  import('./pages/quytrinh/NhiemVuPage').then((m) => ({ default: m.NhiemVuPage })),
+);
+const TrinhHoSoPage = lazy(() =>
+  import('./pages/quytrinh/TrinhHoSoPage').then((m) => ({ default: m.TrinhHoSoPage })),
+);
+const CauHinhLuongPage = lazy(() =>
+  import('./pages/quytrinh/CauHinhLuongPage').then((m) => ({ default: m.CauHinhLuongPage })),
+);
+const PhatHanhPage = lazy(() =>
+  import('./pages/phathanh/PhatHanhPage').then((m) => ({ default: m.PhatHanhPage })),
+);
+const ThongBaoPage = lazy(() =>
+  import('./pages/thongbao/ThongBaoPage').then((m) => ({ default: m.ThongBaoPage })),
+);
+
 function KhiTai() {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
@@ -71,8 +88,22 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
               <Route index element={<DashboardPage />} />
-              <Route path="/viec-cua-toi" element={<PlaceholderPage ten="Việc của tôi" />} />
-              <Route path="/thong-bao" element={<PlaceholderPage ten="Thông báo" />} />
+              <Route
+                path="/viec-cua-toi"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <NhiemVuPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/thong-bao"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <ThongBaoPage />
+                  </Suspense>
+                }
+              />
               <Route path="/ca-nhan" element={<PlaceholderPage ten="Thông tin cá nhân" />} />
               <Route
                 path="/ho-so/du-an"
@@ -114,8 +145,30 @@ export default function App() {
                   </Suspense>
                 }
               />
-              <Route path="/quy-trinh/trinh-duyet" element={<PlaceholderPage ten="Trình & duyệt" />} />
-              <Route path="/quy-trinh/phat-hanh" element={<PlaceholderPage ten="Phát hành" />} />
+              <Route
+                path="/quy-trinh/trinh"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <TrinhHoSoPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/quy-trinh/cau-hinh"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <CauHinhLuongPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/quy-trinh/phat-hanh"
+                element={
+                  <Suspense fallback={<KhiTai />}>
+                    <PhatHanhPage />
+                  </Suspense>
+                }
+              />
               <Route
                 path="/quan-tri/nguoi-dung"
                 element={

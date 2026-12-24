@@ -1,6 +1,6 @@
 // Khung ứng dụng (App Shell): máy tính = sider trái + header + breadcrumb;
 // di động = header gọn + BottomNav (web-app-di-dong §6). Menu lọc theo quyền.
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   DashboardOutlined,
@@ -29,6 +29,7 @@ import {
 } from '../components/ui';
 import { useAuth } from '../auth/AuthContext';
 import { MENU, locMenuTheoQuyen, type MucMenu } from './menu';
+import { danhSachThongBao, moLuongThongBao } from '../api/thongbao';
 import { vi } from '../i18n';
 
 const { Header, Sider, Content } = Layout;
@@ -69,6 +70,22 @@ export function AppShell() {
 
   const menuLoc = useMemo(() => locMenuTheoQuyen(MENU, quyen), [quyen]);
   const itemsMenu = useMemo(() => sangAntMenu(menuLoc), [menuLoc]);
+
+  // Số thông báo chưa đọc trên chuông: nạp ban đầu + cập nhật tức thời qua SSE (fallback im lặng).
+  const [soThongBao, setSoThongBao] = useState(0);
+  const napSoThongBao = useCallback(async () => {
+    try {
+      const kq = await danhSachThongBao(true);
+      setSoThongBao(kq?.tongSo ?? 0);
+    } catch {
+      // bỏ qua lỗi — không chặn khung
+    }
+  }, []);
+  useEffect(() => {
+    void napSoThongBao();
+    const dong = moLuongThongBao({ onThongBao: () => void napSoThongBao() });
+    return dong;
+  }, [napSoThongBao]);
 
   const navDuoi = useMemo(
     () =>
@@ -112,7 +129,7 @@ export function AppShell() {
         </Typography.Text>
       </Link>
       <Space size="middle">
-        <Badge count={0} showZero={false}>
+        <Badge count={soThongBao} showZero={false}>
           <Button
             type="text"
             aria-label={vi.thongBao}
