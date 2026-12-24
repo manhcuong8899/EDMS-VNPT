@@ -10,6 +10,7 @@ import (
 	"edms/src/modules/hethong/internal/domain"
 	"edms/src/modules/phanquyen/phanquyen"
 	"edms/src/platform/httpx"
+	"edms/src/platform/secmw"
 	"edms/src/shared/errs"
 	"edms/src/shared/grid"
 )
@@ -123,11 +124,13 @@ func (h *Handler) CapNhatThamSo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	khoa := r.PathValue("khoa")
-	var yc struct {
-		GiaTri string `json:"giaTri"`
+	// LỚP 7 Input Validation dùng chung (secmw): chống Mass Assignment + validate.
+	type thamSoGhiDTO struct {
+		GiaTri string `json:"giaTri" validate:"required,max=4096"`
 	}
-	if !docJSON(w, r, &yc) {
-		httpx.GhiLoi(w, r, errs.DuLieuSai("Thiếu giaTri"))
+	yc, err := secmw.DocVaXacThuc[thamSoGhiDTO](r)
+	if err != nil {
+		httpx.GhiLoi(w, r, err)
 		return
 	}
 	if err := h.param.CapNhat(r.Context(), khoa, yc.GiaTri, nguoiDungHienTai(r)); err != nil {

@@ -33,8 +33,8 @@ func khoaIT() *baomat.Khoa {
 	return k
 }
 
-// dungStack lắp ráp toàn bộ HTTP stack như bootstrap (phiên thật + CSRF) với khoá cố định.
-func dungStack(t *testing.T, pool *pgxpool.Pool) http.Handler {
+// dungMux lắp mux + module như bootstrap, trả mux thô + các middleware phiên/CSRF.
+func dungMux(t *testing.T, pool *pgxpool.Pool) (*http.ServeMux, *taikhoan.Module) {
 	t.Helper()
 	ctx := context.Background()
 	tochucMod := tochuc.Moi(pool)
@@ -52,11 +52,20 @@ func dungStack(t *testing.T, pool *pgxpool.Pool) http.Handler {
 	}
 	pdp := pqMod.PDPCong()
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
 	tochucMod.DangKyHTTP(mux, pdp)
 	pqMod.DangKyHTTP(mux, true)
 	tk.DangKyHTTP(mux, pdp)
 	ht.DangKyHTTP(mux, pdp)
+	return mux, tk
+}
 
+// dungStack lắp ráp toàn bộ HTTP stack như bootstrap (phiên thật + CSRF) với khoá cố định.
+func dungStack(t *testing.T, pool *pgxpool.Pool) http.Handler {
+	t.Helper()
+	mux, tk := dungMux(t, pool)
 	// Chuỗi middleware: phiên thật → CSRF (giống bootstrap, bỏ middleware log/panic cho test).
 	h := tk.MiddlewareCSRF()(mux)
 	h = tk.MiddlewarePhien()(h)

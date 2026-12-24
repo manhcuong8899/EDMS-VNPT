@@ -22,6 +22,25 @@ type CauHinh struct {
 	HeaderInternet string
 	// PhatHanh2FA: issuer hiển thị trên app xác thực TOTP.
 	PhatHanh2FA string
+
+	// --- Security Middleware Platform (chuỗi nền tảng dùng chung) ---
+	// CSP: giá trị Content-Security-Policy (mặc định chặt; nới khi phục vụ UI tĩnh cần).
+	CSP string
+	// HSTS: bật Strict-Transport-Security (chỉ nên bật khi phục vụ qua HTTPS/sau RP TLS).
+	HSTS bool
+	// MaxBodyBytes: ngưỡng kích thước thân yêu cầu toàn cục (byte); route tải tệp override sau.
+	MaxBodyBytes int64
+	// RequestTimeout: thời hạn xử lý mỗi yêu cầu (giây) cho TimeoutHandler.
+	RequestTimeout int
+	// RateRPS, RateBurst: giới hạn token bucket chung theo IP (yêu cầu/giây + burst).
+	RateRPS   float64
+	RateBurst int
+	// RateAuthRPS, RateAuthBurst: giới hạn chặt hơn cho nhóm endpoint nhạy cảm (/xac-thuc, /auth).
+	RateAuthRPS   float64
+	RateAuthBurst int
+	// SoProxyTinCay: số reverse proxy tin cậy phía trước (0 = không tin header, lấy RemoteAddr).
+	// >0: lấy IP thứ (n) từ phải trong X-Forwarded-For (chống giả mạo IP khi rate-limit).
+	SoProxyTinCay int
 }
 
 // Nap đọc cấu hình từ môi trường, áp mặc định an toàn cho phát triển.
@@ -34,6 +53,16 @@ func Nap() (CauHinh, error) {
 		CookieSecure:       envBool("EDMS_COOKIE_SECURE", true),
 		HeaderInternet:     env("EDMS_HEADER_INTERNET", ""),
 		PhatHanh2FA:        env("EDMS_2FA_ISSUER", "EDMS"),
+
+		CSP:            env("EDMS_CSP", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"),
+		HSTS:           envBool("EDMS_HSTS", false),
+		MaxBodyBytes:   int64(envInt("EDMS_MAX_BODY_BYTES", 1<<20)),
+		RequestTimeout: envInt("EDMS_REQUEST_TIMEOUT_S", 30),
+		RateRPS:        envFloat("EDMS_RATE_RPS", 20),
+		RateBurst:      envInt("EDMS_RATE_BURST", 40),
+		RateAuthRPS:    envFloat("EDMS_RATE_AUTH_RPS", 1),
+		RateAuthBurst:  envInt("EDMS_RATE_AUTH_BURST", 5),
+		SoProxyTinCay:  envInt("EDMS_SO_PROXY_TIN_CAY", 0),
 	}
 	if c.DSN == "" {
 		host := env("EDMS_DB_HOST", "127.0.0.1")
@@ -73,6 +102,15 @@ func envInt(k string, def int) int {
 	if v, ok := os.LookupEnv(k); ok && v != "" {
 		if n, err := strconv.Atoi(v); err == nil {
 			return n
+		}
+	}
+	return def
+}
+
+func envFloat(k string, def float64) float64 {
+	if v, ok := os.LookupEnv(k); ok && v != "" {
+		if f, err := strconv.ParseFloat(v, 64); err == nil {
+			return f
 		}
 	}
 	return def

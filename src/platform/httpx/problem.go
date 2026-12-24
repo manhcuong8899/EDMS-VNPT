@@ -32,8 +32,11 @@ var tieuDeTheoMa = map[int]string{
 	403: "Không đủ quyền",
 	404: "Không tìm thấy",
 	409: "Xung đột dữ liệu",
+	413: "Thân yêu cầu quá lớn",
+	422: "Dữ liệu không hợp lệ",
 	429: "Quá nhiều yêu cầu",
 	500: "Lỗi máy chủ",
+	503: "Hết thời gian xử lý",
 }
 
 // GhiLoi ghi lỗi ra response theo RFC 9457. Không lộ chi tiết nội bộ cho client.

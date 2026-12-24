@@ -94,6 +94,9 @@ func chayServe(ctx context.Context, cfg config.CauHinh, pool *pgxpool.Pool, log 
 	if err != nil {
 		return err
 	}
+	if app.dongChuoi != nil {
+		defer app.dongChuoi() // dừng goroutine dọn rác rate limiter khi tắt máy
+	}
 	srv := httpx.MayChuMoi(cfg.DiaChiHTTP, app.handler, log)
 
 	go func() {

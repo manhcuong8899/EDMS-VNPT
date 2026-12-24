@@ -1,0 +1,19 @@
+# Cấu hình golangci-lint tối thiểu cho cổng chất lượng + an toàn thông tin.
+# Chạy: make security (hoặc golangci-lint run ./src/...).
+# Lưu ý: một số phát hiện là NỢ KỸ THUẬT sẵn có (errcheck trong test/hạ tầng) — xử lý dần,
+# KHÔNG thêm //nolint để qua cổng (DEV-01: cấm thêm ngoại lệ lint cho qua).
+version: "2"
+
+linters:
+  enable:
+    - errcheck    # bỏ sót xử lý lỗi
+    - govet       # phân tích tĩnh chuẩn
+    - staticcheck # tập quy tắc chất lượng/bug
+    - gosec       # phân tích bảo mật tĩnh (SQLi, G-series)
+  exclusions:
+    rules:
+      # Test được phép bỏ qua lỗi Scan/Exec khi dựng dữ liệu (không ảnh hưởng bảo mật runtime).
+      - path: _test\.go
+        linters:
+          - errcheck
+          - gosec

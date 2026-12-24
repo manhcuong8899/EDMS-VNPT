@@ -2,12 +2,74 @@ package integration
 
 import (
 	"context"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
 	"edms/src/modules/taikhoan/taikhoan"
+	"edms/src/platform/secmw"
 )
+
+// TestSecMWChuoiNenTang kiểm Security Middleware Platform lắp quanh mux thật: tiêu đề bảo
+// mật xuất đúng, Cache-Control no-store cho API, và rate-limit trả 429 + Retry-After.
+func TestSecMWChuoiNenTang(t *testing.T) {
+	pool := moPool(t)
+	mux, tk := dungMux(t, pool)
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+
+	// Giới hạn chặt để kích hoạt 429 nhanh (burst 2); các lớp khác dùng mặc định.
+	handler, dong := secmw.LapChuoi(mux, log, secmw.CauHinh{
+		CSP: "default-src 'none'", HSTS: false, MaxBodyBytes: 1 << 20, RequestTimeout: 30,
+		RateRPS: 1000, RateBurst: 2, RateAuthRPS: 1000, RateAuthBurst: 2, SoProxyTinCay: 0,
+	}, tk.MiddlewarePhien(), tk.MiddlewareCSRF())
+	defer dong()
+
+	hit := func() *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest("GET", "/healthz", nil)
+		r.RemoteAddr = "198.51.100.5:4444"
+		handler.ServeHTTP(w, r)
+		return w
+	}
+
+	// Lớp 2: tiêu đề bảo mật.
+	w := hit()
+	if w.Header().Get("X-Content-Type-Options") != "nosniff" {
+		t.Error("thiếu X-Content-Type-Options: nosniff")
+	}
+	if w.Header().Get("Content-Security-Policy") == "" {
+		t.Error("thiếu Content-Security-Policy")
+	}
+	if w.Header().Get("X-Frame-Options") != "DENY" {
+		t.Error("thiếu X-Frame-Options: DENY")
+	}
+	// Lớp 9: no-store cho API (healthz không phải /static).
+	if w.Header().Get("Cache-Control") != "no-store" {
+		t.Error("API phải no-store")
+	}
+	// Lớp 1: có X-Request-Id.
+	if w.Header().Get("X-Request-Id") == "" {
+		t.Error("thiếu X-Request-Id")
+	}
+
+	// Lớp 4: bắn quá ngưỡng → 429 + Retry-After (healthz nằm trong burst 2 còn lại 1).
+	hit()         // lần 2 (hết burst)
+	w429 := hit() // lần 3 → chặn
+	if w429.Code != http.StatusTooManyRequests {
+		t.Fatalf("vượt ngưỡng phải 429, nhận %d", w429.Code)
+	}
+	if w429.Header().Get("Retry-After") == "" {
+		t.Error("429 phải kèm Retry-After")
+	}
+	if !strings.Contains(w429.Header().Get("Content-Type"), "problem+json") {
+		t.Error("429 phải là problem+json")
+	}
+}
 
 func TestH1KhoaThuSai2FAVaThachThucMotLan(t *testing.T) {
 	pool := moPool(t)

@@ -16,14 +16,16 @@ import (
 	"edms/src/platform/baomat"
 	"edms/src/platform/config"
 	"edms/src/platform/httpx"
+	"edms/src/platform/secmw"
 )
 
 // App gom các thành phần đã lắp để phục vụ HTTP.
 type App struct {
-	cfg     config.CauHinh
-	pool    *pgxpool.Pool
-	log     *slog.Logger
-	handler http.Handler
+	cfg       config.CauHinh
+	pool      *pgxpool.Pool
+	log       *slog.Logger
+	handler   http.Handler
+	dongChuoi func() // dọn tài nguyên chuỗi bảo mật (rate limiter) khi tắt máy
 }
 
 // LapApp lắp ráp toàn bộ phụ thuộc theo thứ tự hạ tầng → repository → use case → handler.
@@ -70,16 +72,20 @@ func LapApp(ctx context.Context, cfg config.CauHinh, pool *pgxpool.Pool, log *sl
 	taikhoanMod.DangKyHTTP(mux, pdp)
 	hethongMod.DangKyHTTP(mux, pdp)
 
-	// --- Middleware (ngoài → trong): PHIÊN THẬT thay middleware header tạm của slice 1 ---
-	handler := httpx.XauChuoi(mux,
-		httpx.RequestID,
-		httpx.GhiNhatKy(log),
-		httpx.HoiLoi(log),
-		taikhoanMod.MiddlewarePhien(), // cookie __Host- → phien_lam_viec → danh tính
-		taikhoanMod.MiddlewareCSRF(),  // double-submit CSRF cho thao tác ghi khi có phiên
+	// --- Security Middleware Platform: chuỗi 10 lớp dùng chung (secmw) ---
+	// Lớp 1 RequestID/Recovery, 2 Security Headers, 3 Size/Timeout, 4 Rate Limit,
+	// 9 Audit/Response Control được secmw lắp theo thứ tự; Lớp 5 Authentication/CSRF
+	// do module tài khoản cung cấp (phiên __Host- thật + double-submit CSRF).
+	handler, dongChuoi := secmw.LapChuoi(mux, log, secmw.CauHinh{
+		CSP: cfg.CSP, HSTS: cfg.HSTS, MaxBodyBytes: cfg.MaxBodyBytes,
+		RequestTimeout: cfg.RequestTimeout, RateRPS: cfg.RateRPS, RateBurst: cfg.RateBurst,
+		RateAuthRPS: cfg.RateAuthRPS, RateAuthBurst: cfg.RateAuthBurst, SoProxyTinCay: cfg.SoProxyTinCay,
+	},
+		taikhoanMod.MiddlewarePhien(), // Lớp 5: cookie __Host- → phien_lam_viec → danh tính
+		taikhoanMod.MiddlewareCSRF(),  // Lớp 5b: double-submit CSRF cho thao tác ghi khi có phiên
 	)
 
-	return &App{cfg: cfg, pool: pool, log: log, handler: handler}, nil
+	return &App{cfg: cfg, pool: pool, log: log, handler: handler, dongChuoi: dongChuoi}, nil
 }
 
 func healthz(w http.ResponseWriter, r *http.Request) {

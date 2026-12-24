@@ -7,6 +7,7 @@ import (
 	"edms/src/modules/taikhoan/internal/application"
 	"edms/src/modules/taikhoan/internal/domain"
 	"edms/src/platform/httpx"
+	"edms/src/platform/secmw"
 	"edms/src/shared/errs"
 	"edms/src/shared/grid"
 )
@@ -58,13 +59,15 @@ func (h *Handler) TraCuuNguoiDung(w http.ResponseWriter, r *http.Request) {
 	httpx.GhiJSON(w, http.StatusOK, map[string]any{"rows": out, "tongSo": tong})
 }
 
+// nguoiDungGhiDTO là DTO GHI RIÊNG (chống Mass Assignment — SD): chỉ các trường được phép
+// client đặt; không có id/loại quyền/trạng thái khoá. Tag validate siết dữ liệu đầu vào.
 type nguoiDungGhiDTO struct {
-	TenDangNhap string  `json:"tenDangNhap"`
-	HoTen       string  `json:"hoTen"`
-	Email       *string `json:"email"`
-	LoaiTk      string  `json:"loaiTk"`
+	TenDangNhap string  `json:"tenDangNhap" validate:"required,min=3,max=64"`
+	HoTen       string  `json:"hoTen" validate:"required,max=128"`
+	Email       *string `json:"email" validate:"omitempty,email,max=128"`
+	LoaiTk      string  `json:"loaiTk" validate:"required,oneof=NOI_BO DOI_TAC"`
 	Active      *bool   `json:"active"`
-	NgonNgu     string  `json:"ngonNgu"`
+	NgonNgu     string  `json:"ngonNgu" validate:"omitempty,max=8"`
 }
 
 func (d nguoiDungGhiDTO) toGhi() application.NguoiDungGhi {
@@ -83,9 +86,11 @@ func (h *Handler) TaoNguoiDung(w http.ResponseWriter, r *http.Request) {
 	if !h.can(w, r, "PERM.VII.1.CREATE") {
 		return
 	}
-	var d nguoiDungGhiDTO
-	if !docJSON(w, r, &d) {
-		httpx.GhiLoi(w, r, errs.DuLieuSai("Thân yêu cầu không hợp lệ"))
+	// LỚP 7 Input Validation dùng chung: DisallowUnknownFields (chống Mass Assignment) +
+	// validate struct tag; lỗi → 422 problem+json với danh sách viPham theo trường.
+	d, err := secmw.DocVaXacThuc[nguoiDungGhiDTO](r)
+	if err != nil {
+		httpx.GhiLoi(w, r, err)
 		return
 	}
 	id, matKhauTam, err := h.admin.TaoTaiKhoan(r.Context(), d.toGhi())
@@ -130,9 +135,9 @@ func (h *Handler) CapNhatNguoiDung(w http.ResponseWriter, r *http.Request) {
 		httpx.GhiLoi(w, r, errs.DuLieuSai("id không hợp lệ"))
 		return
 	}
-	var d nguoiDungGhiDTO
-	if !docJSON(w, r, &d) {
-		httpx.GhiLoi(w, r, errs.DuLieuSai("Thân yêu cầu không hợp lệ"))
+	d, err := secmw.DocVaXacThuc[nguoiDungGhiDTO](r)
+	if err != nil {
+		httpx.GhiLoi(w, r, err)
 		return
 	}
 	if err := h.admin.CapNhat(r.Context(), id, d.toGhi()); err != nil {

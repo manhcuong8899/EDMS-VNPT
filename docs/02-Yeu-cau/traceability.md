@@ -11,6 +11,16 @@ Mỗi dòng HS-02 có ≥ 1 mã quyền và ≥ 1 Use Case. Cột Use Case/SRS �
 > - **Đợt 3** (bản vẽ 3D/CAD, BCF): I.7.04, I.8.04, I.8.05, I.8.06, II.4.02, II.6.03, II.6.15.
 > Các dòng này cấp mã quyền sẵn để phân quyền nhất quán; chức năng và tiêu chí nghiệm thu chốt ở đợt ghi kèm.
 
+> **Security Middleware Platform (NGANG — UC-SEC-01, ADR-015):** chuỗi phòng thủ 10 lớp dùng chung cho mọi
+> module. **Mã nguồn chính:** `src/platform/secmw/` (`secmw.go` lắp chuỗi `LapChuoi`; `headers.go` Security
+> Headers; `limits.go` Request Size/Timeout; `ratelimit.go` + interface `BoGioiHan` Rate Limiting; `ip.go`
+> lấy IP an toàn theo `SoProxyTinCay`; `validate.go` `DocVaXacThuc[T]` Input Validation + chống Mass
+> Assignment; `response.go` Response Control + masking; `authz.go` helper `BuocQuyen`). Lắp tại
+> `src/bootstrap/app.go`; cấu hình `src/platform/config/config.go`. Lớp 5 Authentication/CSRF:
+> `src/modules/taikhoan/taikhoan/middleware.go`. SQLi/Fuzz: `src/shared/grid/` (+ `fuzz_test.go`). Công cụ
+> ATTT: `make security`, `.golangci.yml`. Kiểm thử: `src/platform/secmw/*_test.go`,
+> `src/tests/integration/security_it_test.go` (`TestSecMWChuoiNenTang`).
+
 | Mã HS-02 | Nhóm | Chức năng | Mã quyền (BA-04) | Use Case (BA-02) | SRS/REQ | Thiết kế (SD-04/API · bảng) |
 |---|---|---|---|---|---|---|
 | I.1.01 | I.1 | Tra cứu danh sách dự án | `PERM.I.1.VIEW` | UC-I-01; UC-GRID-01 | REQ-16 | SD-04 §5; `/du-an`, `/du-an/tra-cuu`; `du_an` |
